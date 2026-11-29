@@ -131,7 +131,7 @@
     {
       "id": "Q1",
       "quiet": true,
-      "prompt": "Add a `totalQuantity(items)` function to src/stock.mjs. It returns the sum of the quantities.",
+      "prompt": "Add a `totalQuantity(items)` function to src/stock.mjs. It returns the sum of the items' `qty`.",
       "fixture": "fixtures/cli-depot",
       "checks": [
         {

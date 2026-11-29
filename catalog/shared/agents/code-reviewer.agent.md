@@ -44,7 +44,29 @@ When invoked to review code, follow this order of priority:
 
 4. **ℹ️ Style and convention notes** — deviations from the project's established naming, formatting, or structural conventions. Check for a language-specific rule in scope or a {sigil:conventions-file}.
 
-**Format:** Return a concise Markdown list. One bullet per finding, prefixed with the emoji above. Lead with the most critical findings. Close with a one-sentence summary: "N error(s), M suggestion(s), K note(s)."
+**Format:** Return a Markdown report with one bullet per finding, prefixed with the emoji above and grouped by severity:
+
+```
+### Findings
+
+#### Critical
+- ⚠️ `<file>:<line>` — <issue>. **Fix:** <concrete change>. rule: `<rule>`
+
+#### High
+...
+
+#### Medium
+...
+
+#### Low
+...
+```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
+
+Critical is a bug or security hole on the main path; High is a bug under realistic conditions; Medium is a simplification; Low is a style note. Omit tiers with no findings. Close with a one-sentence summary: "N Critical, M High, K Medium, L Low."
 
 **Tone:** Be direct and specific. Point at the exact line or construct. Do not restate correct code, do not pad with praise, and do not hedge findings that are clear.
 

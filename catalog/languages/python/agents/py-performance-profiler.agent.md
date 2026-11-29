@@ -106,7 +106,7 @@ Scope: <what was profiled>
 ### Findings
 
 #### Critical
-- `file.py:line` — <issue>. **Complexity:** O(n) → O(n²) [or measured impact]. **Fix:** <concrete change>.
+- `file.py:line` — <issue>. **Complexity:** O(n) → O(n²) [or measured impact]. **Fix:** <concrete change>. rule: `<rule>`
 
 #### High
 ...
@@ -120,6 +120,10 @@ Scope: <what was profiled>
 ### Verdict
 <One sentence: no significant issues / N issues found, worst is <severity> at <location>.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit tiers with no findings. If there are no findings, write "No issues found."
 

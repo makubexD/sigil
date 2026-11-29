@@ -165,6 +165,59 @@ function severityProblems(artifact: Artifact, standard: CatalogStandard): string
   });
 }
 
+/** What every finding line of a graded report template ends with. */
+export const FINDING_RULE_FIELD = 'rule: `<rule>`';
+
+/** The paragraph that tells a reviewer how to fill the field; every graded report carries it word for word. */
+export const FINDING_RULE_TEXT =
+  "End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is " +
+  'named without its extension. Write `rule: none` when no installed rule covers the finding. Name one ' +
+  'rule per finding, and only a rule you have read.';
+
+/** The shallowest heading a report tier uses (`### High`, `#### High`). */
+const TIER_DEPTH = 3;
+/** How much of an offending finding line a message quotes. */
+const QUOTED_CHARS = 40;
+const HEADING_RE = /^(#{1,6})[ \t]+(.+?)[ \t]*$/;
+
+/** The finding lines a report template shows under its severity headings; `graded` says it has such headings. */
+function templateFindings(body: string, severities: ReadonlySet<string>) {
+  const findings: string[] = [];
+  let graded = false;
+  let inTier = false;
+  for (const line of body.split(/\r?\n/)) {
+    const heading = HEADING_RE.exec(line);
+    if (heading) {
+      inTier = heading[1]!.length >= TIER_DEPTH && severities.has(heading[2]!);
+      graded ||= inTier;
+    } else if (line.startsWith('```')) inTier = false;
+    // A placeholder (`...`, `- …`) stands for "same as above"; a line with a slot or a path is a finding.
+    else if (inTier && /^- .*[<`]/.test(line)) findings.push(line);
+  }
+  return { graded, findings };
+}
+
+/**
+ * An agent's graded report whose findings don't end with the rule field, or that doesn't explain
+ * it: a tool can count which rule reviewers cite only when every reviewer writes it the same way.
+ */
+function findingRuleProblems(artifact: Artifact, standard: CatalogStandard): string[] {
+  if (artifact.kind !== 'agent') return [];
+  const { graded, findings } = templateFindings(artifact.body, new Set(standard.severities));
+  if (!graded) return [];
+  const problems = findings
+    .filter(line => !line.endsWith(FINDING_RULE_FIELD))
+    .map(
+      line => `finding '${line.slice(0, QUOTED_CHARS)}…' does not end with ${FINDING_RULE_FIELD}`,
+    );
+  if (findings.length === 0)
+    problems.push('report template shows no finding line under a severity');
+  if (!artifact.body.replace(/\s+/g, ' ').includes(FINDING_RULE_TEXT)) {
+    problems.push(`report does not explain the rule field; add: ${FINDING_RULE_TEXT}`);
+  }
+  return problems;
+}
+
 /** An artifact's name off its language's prefix, root-only rule globs, undeclared stacks, tiers. */
 export function vocabularyProblems(
   artifact: Artifact,
@@ -177,5 +230,6 @@ export function vocabularyProblems(
     ...globProblems(artifact, languages),
     ...stackFileProblems(artifact, standard),
     ...severityProblems(artifact, standard),
+    ...findingRuleProblems(artifact, standard),
   ];
 }

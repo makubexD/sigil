@@ -114,7 +114,7 @@ NRT: <enabled / disabled / mixed>
 ### Findings
 
 #### Critical
-- `File.cs:line` — <issue>. **Attack vector:** <how it's exploited>. **Fix:** <concrete remediation>.
+- `File.cs:line` — <issue>. **Attack vector:** <how it's exploited>. **Fix:** <concrete remediation>. rule: `<rule>`
 
 #### High
 ...
@@ -128,6 +128,10 @@ NRT: <enabled / disabled / mixed>
 ### Verdict
 <One sentence: release-ready / needs remediation before release. Mention Critical and High counts.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit tiers with no findings. If there are no findings, write "No issues found."
 

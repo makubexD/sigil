@@ -440,7 +440,10 @@ siblings) and only the reference files the family declares (none means `SKILL.md
 is matched by its member list, never by name. `sigil sync --check` fails (`family-skeleton`) on any
 drift and on an artifact in no family; shared artifacts belong to families too, except the `bases`
 other rules extend. `npm run build` regenerates `catalog/README.md` from `standard.yaml`. A report template grades findings with `#### ` headings taken from the
-standard's `severities` (Critical, High, Medium, Low); `catalog-layout` fails any other tier. See
+standard's `severities` (Critical, High, Medium, Low); `catalog-layout` fails any other tier. In an agent, every
+finding line of such a template ends with ``rule: `<rule>` `` and the report carries the fixed paragraph that explains the
+field (`FINDING_RULE_TEXT` in `src/catalog-vocabulary.ts`), so a tool can count which rule reviewers cite; `catalog-layout`
+fails a graded agent report without them. See
 [family-skeleton-standard-2026-10.md](../decisions/family-skeleton-standard-2026-10.md).
 
 **Step 5 — register the pack** (`packs.yaml`):

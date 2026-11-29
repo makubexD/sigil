@@ -123,7 +123,7 @@ Project type: <CLI / API / data-pipeline / background-service / other>
 ### Findings
 
 #### Critical
-- `File.cs:line` — <issue>. **Complexity:** O(?). **Impact:** <estimated magnitude>. **Fix:** <concrete optimization>.
+- `File.cs:line` — <issue>. **Complexity:** O(?). **Impact:** <estimated magnitude>. **Fix:** <concrete optimization>. rule: `<rule>`
 
 #### High
 ...
@@ -137,6 +137,10 @@ Project type: <CLI / API / data-pipeline / background-service / other>
 ### Verdict
 <One sentence: performance acceptable / needs optimization before production load. Mention Critical and High counts.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit tiers with no findings.
 

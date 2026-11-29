@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reviewer reports name the rule each finding breaks (#219). Every finding in a severity-graded report now ends with
+  ``rule: `<name>` ``, the installed rule's file name, or `rule: none`. This covers the code reviewers, security auditors,
+  architecture reviewers and performance profilers of all five languages, the Angular template reviewer and the shared
+  `code-reviewer`, which now also grades on Critical, High, Medium, Low instead of an unranked list. `/review-changes` keeps
+  the field. `sigil sync --check` (`catalog-layout`) fails a graded agent report without the field. Field use had found a rule
+  named in 3 of 104 reports, so nobody could count which rule was broken most.
 - The TypeScript `ts-security`, `ts-async` and `ts-logging` rules are cut a second time (#225), now that the lines the first cut
   kept untested have been tested. Removed lines are ones `claude-haiku-5-5` followed with no rule installed in every run: passing
   a given `AbortSignal` down, `Promise.allSettled` only when inspected, no `async` function in `new Promise(...)`, CPU-heavy

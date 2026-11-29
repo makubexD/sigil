@@ -43,6 +43,7 @@ Scope from the user: {sigil:arguments}
    independent agents together. Pass on the scope and the file list and nothing else: each agent
    discovers the project's conventions itself.
 5. **Report.** One list, highest severity first (Critical, High, Medium, Low). Each finding keeps
-   its file and line and names the agent that found it; merge duplicates. Then two lines:
+   its file and line and its `rule:` field unchanged, and names the agent that found it; merge
+   duplicates. Then two lines:
    **Not reviewed** (files no installed agent covered, and why) and **Agents used** (each agent and
    the files it was given). Make no edits.

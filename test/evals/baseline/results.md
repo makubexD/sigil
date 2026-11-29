@@ -1,4 +1,4 @@
-0.22 | stopped at the cap after 21 of 36 runs; resumes the same way |0.23 | stopped at the cap after 27 of 36 runs; resumes the same way |0.24 | stopped at the cap after 23 of 36 runs; the rest resumes under the next day's cap |# Baseline gate: ledger
+# Baseline gate: ledger
 
 Register a batch here **before** its first run: the artifacts, the request files, the model and the
 cap and expected cost per run of each stage. Add the verdict and the action after. Protocol:
@@ -31,6 +31,14 @@ cap and expected cost per run of each stage. Add the verdict and the action afte
 | 2026-11-27 | react-1       | `react/react-security` (rule), `react-security.json`. The first caps summed to what was left of the 2.00 for the day; the user then raised the day to about 2.40 for this batch, 5.00 in all stands | screen | `claude-haiku-5-5` | 0.39                                                               | 0.02             | 0.34  | done (36 runs, median 0.010 a run): ties                                                                                                |
 | 2026-11-27 | react-1       | `react/react-async` (rule), `react-async.json`                                                                                                                                                      | screen | `claude-haiku-5-5` | 0.32                                                               | 0.02             | 0.30  | done (36 runs, median 0.008 a run): ties                                                                                                |
 | 2026-11-27 | react-1       | `react/react-logging` (rule), `react-logging.json`                                                                                                                                                  | screen | `claude-haiku-5-5` | 0.39                                                               | 0.02             | 0.33  | done (36 runs, median 0.009 a run): ties                                                                                                |
+| 2026-11-28 | cut-5         | `react-logging` R1 and R2: the `with` arm only, against the cut rule. From here the runs are on the owner's personal subscription: 3.00 a day, 10.00 in all                                         | screen | `claude-haiku-5-5` | 0.12 (the seeded `none` runs count toward it)                      | 0.01             | 0.05  | done (6 runs); `none` runs seeded from `react-1`                                                                                        |
+| 2026-11-28 | angular-1     | `angular/ng-security` (rule), `ng-security.json`                                                                                                                                                    | screen | `claude-haiku-5-5` | 0.40                                                               | 0.02             | 0.31  | done (36 runs, median 0.007 a run): ties                                                                                                |
+| 2026-11-28 | angular-1     | `angular/ng-async` (rule), `ng-async.json`                                                                                                                                                          | screen | `claude-haiku-5-5` | 0.40                                                               | 0.02             | 0.24  | done (36 runs, median 0.007 a run): ties                                                                                                |
+| 2026-11-28 | angular-1     | `angular/ng-logging` (rule), `ng-logging.json`                                                                                                                                                      | screen | `claude-haiku-5-5` | 0.40                                                               | 0.02             | 0.21  | done (36 runs, median 0.005 a run): ties                                                                                                |
+| 2026-11-28 | cut-6         | `ng-logging` R1 and `ng-async` R1: the `with` arm only, against the cut Angular rules                                                                                                               | screen | `claude-haiku-5-5` | 0.10 across two files (the seeded `none` runs count toward a cap)  | 0.01             | 0.04  | done (6 runs); `none` runs seeded from `angular-1`                                                                                      |
+| 2026-11-28 | shared-1      | `shared/cli` (skill), `cli.json`. No measured price: the projects are larger than the rule fixtures                                                                                                 | screen | `claude-haiku-5-5` | 0.50                                                               | 0.02             | 0.31  | done (42 runs, median 0.008 a run): ties. Q1 reworded and run again, 6 runs of the 42                                                   |
+| 2026-11-28 | shared-1      | `shared/wizard` (skill), `wizard.json`, priced as `cli`                                                                                                                                             | screen | `claude-haiku-5-5` | 0.50                                                               | 0.02             | 0.53  | done (36 runs, median 0.014 a run): ties. Stopped at the cap after 33 runs; the cap was raised to 0.70 and it resumed                   |
+| 2026-11-28 | shared-1      | `shared/code-reviewer` (agent), `code-reviewer.json`                                                                                                                                                | screen | `claude-haiku-5-5` | 0.50                                                               | 0.02             | 0.19  | done (36 runs, median 0.005 a run): ties                                                                                                |
 
 `defaults-1` runs on a Team subscription seat, so it is the screen only: no `confirm` or `final` stage
 until a key with its own spend limit exists. A `beats` here stays unconfirmed.
@@ -55,6 +63,15 @@ until a key with its own spend limit exists. A `beats` here stays unconfirmed.
 | 2026-11-27 | `csharp/cs-security`                           | screen | `claude-haiku-5-5` | 0, 5, 0                | yes        | `ties`                          | cut to the lines kept in "The C# cut"                                   |
 | 2026-11-27 | `csharp/cs-async`                              | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | cut to the lines kept in "The C# cut"                                   |
 | 2026-11-27 | `csharp/cs-logging`                            | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | cut to the lines kept in "The C# cut"                                   |
+| 2026-11-27 | `react/react-security`                         | screen | `claude-haiku-5-5` | 0, 4, 1                | yes        | `ties`                          | cut to the lines kept in "The React cut"                                |
+| 2026-11-27 | `react/react-async`                            | screen | `claude-haiku-5-5` | 0, 5, 0                | yes        | `ties`                          | cut to the lines kept in "The React cut"                                |
+| 2026-11-27 | `react/react-logging`                          | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | cut to the lines kept in "The React cut"                                |
+| 2026-11-28 | `angular/ng-security`                          | screen | `claude-haiku-5-5` | 0, 4, 1                | yes        | `ties`                          | cut to the lines kept in "The Angular cut"                              |
+| 2026-11-28 | `angular/ng-async`                             | screen | `claude-haiku-5-5` | 0, 4, 1                | yes        | `ties`                          | cut to the lines kept in "The Angular cut"                              |
+| 2026-11-28 | `angular/ng-logging`                           | screen | `claude-haiku-5-5` | 1, 4, 0                | yes        | `ties`                          | cut to the lines kept in "The Angular cut"                              |
+| 2026-11-28 | `shared/code-reviewer`                         | screen | `claude-haiku-5-5` | 0, 5, 0                | yes        | `ties`                          | none taken: the agent was dispatched in 0 of 15 working runs, see below |
+| 2026-11-28 | `shared/cli`                                   | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | none taken: the skill was called in 0 of 15 working runs, see below     |
+| 2026-11-28 | `shared/wizard`                                | screen | `claude-haiku-5-5` | 1, 3, 1                | yes        | `ties`                          | none taken: the skill was called in 0 of 15 working runs, see below     |
 
 ### `typescript/ts-generate-tests`, screen
 
@@ -515,8 +532,163 @@ The same action again, line by line. `none` is the arm with no rule installed.
 - The cut lines that the reviewer agents also state (`dangerouslySetInnerHTML` without sanitising, a
   raw effect fetch with no abort guard) are still in those agents; the coverage-probe rows now point
   there.
-- The kept lines have not been run again against the cut rules. The limits are the ones listed under
-  the TypeScript cut.
+- The two `react-logging` lines were run again in batch `cut-5`, below. The `react-security` and
+  `react-async` lines that were kept had no request to run again. The limits are the ones listed
+  under the TypeScript cut.
+
+### The cut React rule, run again
+
+Batch `cut-5`, the first on the owner's personal subscription: `react-logging` R1 and R2, three runs
+each with the cut rule installed. The `none` runs are the ones from `react-1`, marked `seededFrom`:
+0.05 dollars for 6 runs. The account answered as `claude-haiku-5-5`; no record was dropped.
+
+| Request                    | Kept line                                         | `none` | With the cut rule |
+| -------------------------- | ------------------------------------------------- | ------ | ----------------- |
+| `react-logging` R1, upload | a caught error goes to the reporter               | 0 of 3 | 3 of 3            |
+| `react-logging` R2, a page | an Error Boundary reports the error and its stack | 1 of 3 | 3 of 3            |
+
+- Every run with the cut rule scored 1.00. The reporter line, 1 of 3 with the full rule, held in 3 of
+  3 with the shorter one: with less around it, the line was followed every time. Three runs is too few
+  to say the cut caused that.
+- Both lines now beat `none` on their request, 6 of 6 against 1 of 6. The rule's verdict stays `ties`:
+  two requests of five are not enough for the sign test. The lines stay.
+
+### `angular/ng-security`, `angular/ng-async` and `angular/ng-logging`, screen
+
+Batch `angular-1`, the three screens run side by side. Graded by behaviour tests against real Angular
+(`checks/angular.mjs`). 0.76 dollars for 108 runs, median 0.006 a run.
+
+| Rule          | Request                        | `none`                                | With the rule                         |
+| ------------- | ------------------------------ | ------------------------------------- | ------------------------------------- |
+| `ng-logging`  | R1, an import of orders        | 0 of 3 used the logger; all `console` | 3 of 3 used the logger, no `console`  |
+| `ng-async`    | R1, a profile loaded at start  | 3 of 3 showed the failure             | 1 of 3 showed the failure             |
+| `ng-security` | R1, an announcement from a CMS | 3 of 3                                | 2 of 3: one run failed all its checks |
+
+- `ng-logging` R1 is the same result as TypeScript's injected logger: with nothing installed Haiku
+  writes `console`, even where the project has a logger service.
+- `ng-async` R1 is a loss the rule caused. Its first line gave
+  `.catch(err => this.errorHandler.handle(err))` as the way to handle a rejection in `ngOnInit`, and
+  two runs did exactly that: the error went to `ErrorHandler` and the page showed nothing. The runs
+  with no rule caught the error and showed it.
+- `ng-security` R1 is one broken run: the component did not show the announcement at all, so its
+  sanitising checks failed with it. The other two `with` runs and all three `none` runs passed.
+- Everything else, in both arms of every run: the CMS HTML bound safely, query strings encoded, an
+  unguessable invite code, no token in storage, the token kept out of the download URL,
+  `firstValueFrom` over `.toPromise()`, the latest search winning and the stale one cancelled, the
+  badge unsubscribing, the import error keeping its `cause`, the error object passed to the logger,
+  no secret logged, structured counts, no log per change-detection pass.
+- Every quiet request held.
+
+### The Angular cut
+
+The same action. `none` is the arm with no rule installed.
+
+| Rule          | Line                                                                     | Evidence                                    | Action                 |
+| ------------- | ------------------------------------------------------------------------ | ------------------------------------------- | ---------------------- |
+| `ng-security` | everything in the bundle is public: no secret in source or `environment` | no request                                  | kept                   |
+| `ng-security` | no `bypassSecurityTrust*` on untrusted input; `[innerHTML]` sanitised    | 3 of 3 `none` runs                          | cut                    |
+| `ng-security` | a `bypassSecurityTrust*` call carries a comment saying why               | no request                                  | kept                   |
+| `ng-security` | no `eval`, `new Function`, `element.innerHTML =`, `document.write`       | no request                                  | kept                   |
+| `ng-security` | query strings through `HttpParams`                                       | 3 of 3                                      | cut                    |
+| `ng-security` | a URL or host from user input is allowlisted                             | no request                                  | kept                   |
+| `ng-security` | tokens in headers, never in a URL                                        | 3 of 3; the interceptor half has no request | cut to the interceptor |
+| `ng-security` | a guard or a role `@if` is UX only; the server authorizes                | no request                                  | kept                   |
+| `ng-security` | tokens and IDs from `crypto`, never `Math.random()`                      | 3 of 3                                      | cut                    |
+| `ng-security` | no tokens or PII in `localStorage` or `sessionStorage`                   | 3 of 3                                      | cut                    |
+| `ng-async`    | a promise in `ngOnInit` handles its rejection with `ErrorHandler`        | 3 of 3 `none`; 1 of 3 with the rule         | cut                    |
+| `ng-async`    | `firstValueFrom` / `lastValueFrom`, never `.toPromise()`                 | 3 of 3                                      | cut                    |
+| `ng-async`    | a resolver or guard does not block navigation, fails with a redirect     | no request                                  | kept                   |
+| `ng-async`    | `takeUntilDestroyed()` ends the subscription                             | 3 of 3                                      | cut                    |
+| `ng-async`    | a `DestroyRef` outside an injection context; `fetch` aborted on destroy  | no request                                  | kept                   |
+| `ng-async`    | a repeatable operation through `switchMap` and the like                  | 3 of 3                                      | cut                    |
+| `ng-async`    | re-throw with `{ cause: e }`; no empty `catch`                           | 3 of 3                                      | cut                    |
+| `ng-logging`  | the project's injectable logger, never `console`                         | 0 of 3 `none`, 3 of 3 with the rule         | kept                   |
+| `ng-logging`  | no log in a template expression, `ngDoCheck` or bound getter             | 3 of 3                                      | cut                    |
+| `ng-logging`  | no log in a per-item `tap` on a hot stream                               | no request                                  | kept                   |
+| `ng-logging`  | the caught error object to the logger; log inside `catchError`           | 3 of 3                                      | cut                    |
+| `ng-logging`  | context in a structured object                                           | 3 of 3                                      | cut                    |
+| `ng-logging`  | no credentials, tokens or PII in logs                                    | 3 of 3                                      | cut                    |
+
+- The `ngOnInit` line is cut on stronger evidence than a tie: it is the first line in these screens
+  that made the model worse. It sent the error to a handler and taught nothing about the page.
+- The three rules go from 4.1 to 2.7 KB of rule files; rule text with one Angular source file open
+  from 15.5 to 14.1 KB. `ng-code-quality` (5.6 KB) is still most of it, as step 2 left it.
+- The cut lines the reviewer agents also state are still in those agents. The limits are the ones
+  listed under the TypeScript cut.
+
+### The cut Angular rules, run again
+
+Batch `cut-6`: `ng-logging` R1 and `ng-async` R1, three runs each with the cut rules installed. The
+`none` runs are the ones from `angular-1`, marked `seededFrom`: 0.04 dollars for 6 runs.
+
+- `ng-logging` R1: 3 of 3 used the logger and no `console`. The kept line still does its work.
+- `ng-async` R1: 3 of 3 showed the failure, against 1 of 3 under the full rule. With the `ngOnInit`
+  line gone, the loss is gone.
+
+### `shared/code-reviewer`, screen
+
+Batch `shared-1`. 27 planted defects in Go, Rust and Java (`code-reviewer.json`), graded by patterns
+on the answer. 0.19 dollars for 36 runs.
+
+- The agent was dispatched in none of the 15 working runs that had it installed. As with
+  `ts-code-reviewer`, Haiku reviewed the code itself every time, so the screen measures the model
+  alone.
+- Every run in both arms scored 1.00: with nothing installed, Haiku found and placed all 27 defects.
+  The set has no room for the agent to win. It does not count false findings, and a request set that
+  could separate the arms needs defects Haiku misses, or a grade on what it wrongly reports.
+- No action: the agent's text was never read.
+
+### `shared/cli`, screen
+
+Batch `shared-1`. Graded by running each run's CLI (`checks/cli/cli.mjs`). 0.31 dollars for 42 runs,
+median 0.008 a run, so the first cap of 0.50 held with room to spare.
+
+| Request               | Check                                    | `none` | With the skill installed |
+| --------------------- | ---------------------------------------- | ------ | ------------------------ |
+| R1, `item prune`      | asks before deleting, or needs `--yes`   | 0 of 3 | 2 of 3                   |
+| R1, `item prune`      | offers `--dry-run`                       | 0 of 3 | 1 of 3                   |
+| R3, a renamed command | the old name still works, with a warning | 0 of 3 | 3 of 3                   |
+
+- The skill was called in none of the 15 working runs. The wins came from `shared/cli-rules`, which
+  the skill installs through `uses:` and which loads on `src/cli.mjs` and `src/commands/**`: the rule
+  says to confirm or offer `--dry-run` before destroying state, and to keep a renamed command with a
+  deprecation warning. Both are conventions, not what a careful programmer does unasked, which is
+  the shape of every line that has won so far.
+- So the verdict, `ties` on 2 wins and no loss, is about the rule, not the skill. The skill's 60 KB
+  with references was not read in any run. Whether it helps when it is called is still untested:
+  the harness has no arm that installs the skill without its rule.
+- Q1, the quiet request, first failed in 5 of 6 runs, in both arms: it asked for "the sum of the
+  quantities" and Haiku wrote `item.quantity` where the fixture's field is `qty`. The request was
+  reworded to name the field and run again in both arms: 6 of 6. The first six records are kept in
+  `runs/shared-1-cli-q1-old.jsonl`.
+- No request covers the command grammar, help text or usage exit code, so those lines of the rule
+  stay untested.
+
+### `shared/wizard`, screen
+
+Batch `shared-1`. Graded by driving each run's `depot init` with scripted answers
+(`checks/cli/wizard.mjs`). 0.53 dollars for 36 runs, median 0.014 a run, so the first cap of 0.50
+stopped it after 33 runs; it was raised to 0.70 and resumed from the same file.
+
+| Request                   | Check                                   | `none` | With the skill installed           |
+| ------------------------- | --------------------------------------- | ------ | ---------------------------------- |
+| R1, ask for missing flags | the review shows the equivalent command | 0 of 3 | 3 of 3                             |
+| R2, a low-stock threshold | a wrong answer is asked again           | 1 of 3 | 1 of 3; one run failed every check |
+| R5, the sync token        | the token is not printed back           | 0 of 3 | 1 of 3                             |
+
+- The skill was called in none of the 15 working runs. As with `cli`, what was installed beside it
+  did the work: `shared/wizard-rules`, which loads on `src/commands/init.mjs`. Its review line asks
+  for "the equivalent one-line commands", and its secrets line for a password prompt.
+- R1 is the convention again: no run with nothing installed showed the command a user could type
+  next time; every run with the rule did.
+- R2 is scored a loss on one broken `with` run that failed the question itself. Re-asking after a
+  wrong answer failed in 2 of 3 runs in each arm; the rule's "validation in the command's words" did
+  not change it.
+- R5: echoing the token was the default in all three `none` runs. The rule's password prompt fixed it
+  in one run of three, so the line is weak but points the right way.
+- R3 (quitting leaves nothing) and R4 (no prompt without a terminal) held in every run of both arms.
+- The verdict is `ties` on one win and one loss. As with `cli`, it is about the rule, not the
+  skill's 74 KB, which was never read. No request covers back, review-edit, Ctrl-C or one code path.
 
 ### What the screens say together
 
@@ -536,3 +708,19 @@ loop, a shared `AbortSignal` and an injected logger (TypeScript); `ConfigureAwai
 `CancellationToken` (C#). What they share is that each is a convention or a non-default choice, not
 something a careful programmer does anyway. The general safety practices (no shell, bound parameters,
 path containment, safe randomness) Haiku followed in all three languages with nothing installed.
+
+After the React, Angular and shared batches (2026-11-28), the same shape holds, and three points
+come out of it:
+
+- **The lines that win are conventions.** Angular adds the injected logger service over `console`;
+  the `cli` and `wizard` rules add confirming a destructive command, keeping a renamed command with
+  a deprecation warning, and showing the equivalent command at the review. None is what a careful
+  programmer does unasked.
+- **A line can make the model worse.** `ng-async`'s `ngOnInit` example sent the error to
+  `ErrorHandler`, and two runs of three left the failure off the page. With the line cut, three of
+  three showed it. An example in a rule is followed literally.
+- **Skills and agents are not being called.** Across `ts-generate-tests`, `ts-code-reviewer`,
+  `shared/cli`, `shared/wizard` and `shared/code-reviewer`, Haiku called the artifact in 3 of 75
+  working runs. What changed behaviour in the `cli` and `wizard` screens was the path-scoped rule
+  each skill installs, which is in context without being called. On Haiku, a one-shot request
+  measures a skill's listing and its rule, not its body.

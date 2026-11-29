@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   work in a `Worker`, `console.log` for CLI output, no PII in logs, never `rejectUnauthorized: false`. Kept: sharing an
   `AbortSignal` across concurrent calls and an injected `Logger` when the project has none, which changed behaviour in every
   run, and the lines still untested.
+- The Angular `ng-security`, `ng-async` and `ng-logging` rules are cut the same way (#225): 4.1 KB of rule files becomes
+  2.7 KB. Removed lines are ones `claude-haiku-5-5` followed with no rule installed in every run that tested them (no
+  `bypassSecurityTrust*` on untrusted input, `HttpParams`, no token in a URL, `crypto` over `Math.random()`, no token in
+  storage, `firstValueFrom` over `.toPromise()`, `takeUntilDestroyed()`, `switchMap` for a repeatable call, `{ cause }` on a
+  re-throw, no log in a template or `ngDoCheck`, the error object to the logger, structured context, no secrets in logs). The
+  `ngOnInit` line, whose `ErrorHandler` example made the model leave a failure off the page, is removed as harmful. Kept: the
+  injected logger service over `console`, which changed behaviour in every run, and the lines no request tested.
 - The React `react-security`, `react-async` and `react-logging` rules are cut the same way (#225): 3.9 KB of rule files becomes
   2.3 KB. Removed lines are ones `claude-haiku-5-5` followed with no rule installed in every run that tested them (sanitising
   HTML before `dangerouslySetInnerHTML`, checking a redirect target, the session in an httpOnly cookie, a CSRF token on writes,

@@ -12,6 +12,7 @@ import { runConformance } from '../../dist-cli/commands/sync/conformance/detect'
 import { declaredFindings } from '../../dist-cli/commands/sync/conformance/rules/catalog-symmetry';
 import { loadCatalogStandard, parseCatalogStandard } from '../../dist-cli/catalog-standard';
 import { getAllTargets } from '../../dist-cli/targets/index';
+import { FINDING_RULE_FIELD, FINDING_RULE_TEXT } from '../../dist-cli/catalog-vocabulary';
 import { CATALOG_DIR, loadBundledCatalog } from '../helpers/catalog';
 import { withTempDirAsync } from '../helpers/temp-dir';
 
@@ -148,6 +149,47 @@ describe('catalog vocabulary (catalog-layout)', () => {
       found.every(d => /not one severity of standard\.yaml/.test(d)),
       found.join('\n'),
     );
+  });
+
+  it('should hold an agent report to the rule field on every finding', async () => {
+    const agent = (body: string) =>
+      `---\nid: shared/p\nkind: agent\nname: p\ntitle: P\ndescription: A probe.\n---\n\n${body}\n`;
+    const report = (finding: string, text: string) =>
+      agent(
+        `\`\`\`\n#### Critical\n${finding}\n\n#### High\n...\n#### Low\n- …\n\`\`\`\n\n${text}`,
+      );
+    const scale = `${STANDARD}severities: [Critical, High, Medium, Low]\n`;
+    const findings = (body: string) =>
+      layoutFindings({ 'standard.yaml': scale, 'shared/agents/p.agent.md': body });
+    const wrapped = FINDING_RULE_TEXT.replace('named without', 'named\nwithout');
+
+    assert.deepEqual(
+      await findings(report(`- \`<file>\` — <issue>. ${FINDING_RULE_FIELD}`, wrapped)),
+      [],
+    );
+    assert.deepEqual(await findings(agent('## Output\n\n- `<file>` — no tiers, no field.')), []);
+
+    const noField = await findings(report('- `<file>` — <issue>.', wrapped));
+    assert.equal(noField.length, 1, noField.join('\n'));
+    assert.match(noField[0] ?? '', /does not end with rule: `<rule>`/);
+
+    const noText = await findings(report(`- <issue>. ${FINDING_RULE_FIELD}`, 'Omit empty tiers.'));
+    assert.equal(noText.length, 1, noText.join('\n'));
+    assert.match(noText[0] ?? '', /does not explain the rule field/);
+
+    const noFinding = await findings(report('...', wrapped));
+    assert.deepEqual(noFinding, ['report template shows no finding line under a severity']);
+  });
+
+  it('should carry the rule field in every catalog reviewer that grades findings', async () => {
+    const catalog = await loadBundledCatalog();
+    const graded = catalog.artifacts.filter(
+      a => a.kind === 'agent' && /^#### Critical$/m.test(a.body),
+    );
+    assert.ok(graded.length >= 22, `only ${graded.length} graded reviewers`);
+    for (const agent of graded) {
+      assert.ok(agent.body.includes(FINDING_RULE_FIELD), agent.id);
+    }
   });
 
   it('should name standard.yaml when its YAML does not parse', () => {

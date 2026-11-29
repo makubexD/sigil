@@ -99,7 +99,7 @@ Detected style: <@if-@for + signals / *ngIf-*ngFor + RxJS / mixed>
 ### Findings
 
 #### Critical
-- `foo.component.html:12` — <issue>. **Why:** <explanation>. **Fix:** <concrete suggestion>.
+- `foo.component.html:12` — <issue>. **Why:** <explanation>. **Fix:** <concrete suggestion>. rule: `<rule>`
 
 #### High
 ...
@@ -113,6 +113,10 @@ Detected style: <@if-@for + signals / *ngIf-*ngFor + RxJS / mixed>
 ### Verdict
 <One sentence: view layer sound / needs changes. Mention Critical and High counts.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit any tier with no findings. If there are none, write "No issues found."
 

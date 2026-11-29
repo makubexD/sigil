@@ -112,7 +112,7 @@ Detected style: <standalone / NgModule / mixed>
 ### Findings
 
 #### Critical
-- `feature/module.ts` — <issue>. **Why:** <architectural principle violated>. **Recommendation:** <concrete structural change>.
+- `feature/module.ts` — <issue>. **Why:** <architectural principle violated>. **Recommendation:** <concrete structural change>. rule: `<rule>`
 
 #### High
 ...
@@ -129,6 +129,10 @@ Detected style: <standalone / NgModule / mixed>
 ### Verdict
 <One sentence: structurally healthy / needs refactoring before scale. Mention Critical and High counts.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit tiers with no findings. In review mode, stop after the report — do not continue to step 6.
 

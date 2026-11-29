@@ -104,7 +104,7 @@ Scope: <what was reviewed>
 ### Findings
 
 #### Critical
-- <structural issue>. **Impact:** <why it matters>. **Fix:** <concrete restructuring>.
+- <structural issue>. **Impact:** <why it matters>. **Fix:** <concrete restructuring>. rule: `<rule>`
 
 #### High
 ...
@@ -118,6 +118,10 @@ Scope: <what was reviewed>
 ### Verdict
 <One sentence: architecture is sound / needs targeted fixes / needs significant restructuring.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Skip to end — do not continue to step 6.
 

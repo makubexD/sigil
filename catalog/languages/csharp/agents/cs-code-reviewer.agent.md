@@ -96,7 +96,7 @@ Scope: <what was reviewed>
 ### Findings
 
 #### Critical
-- `File.cs:42` — <issue>. **Why:** <explanation>. **Fix:** <concrete suggestion>.
+- `File.cs:42` — <issue>. **Why:** <explanation>. **Fix:** <concrete suggestion>. rule: `<rule>`
 
 #### High
 ...
@@ -110,6 +110,10 @@ Scope: <what was reviewed>
 ### Verdict
 <One sentence: safe to merge / needs changes before merge. Mention Critical and High counts.>
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit any tier with no findings. If there are no findings at all, write "No issues found."
 

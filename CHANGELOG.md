@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `code-reviewer`, which now also grades on Critical, High, Medium, Low instead of an unranked list. `/review-changes` keeps
   the field. `sigil sync --check` (`catalog-layout`) fails a graded agent report without the field. Field use had found a rule
   named in 3 of 104 reports, so nobody could count which rule was broken most.
+- The Python `py-packaging` rule no longer tells an application to act like a published package (#211). It loads on every
+  `pyproject.toml`, and in a Docker app it brought build-backend, PyPI and `py.typed` advice that only a library needs. It now
+  leads with the one part every project uses (`pip-audit` on the locked set) and puts the rest under "Published Packages
+  Only", which says an application needs none of it. It is a third smaller (3.3 KB to 2.2 KB). It still comes with
+  `py-add-package` and `py-audit-deps`, because every language's copy of those skills loads its package-manager rule.
 - The TypeScript `ts-security`, `ts-async` and `ts-logging` rules are cut a second time (#225), now that the lines the first cut
   kept untested have been tested. Removed lines are ones `claude-haiku-5-5` followed with no rule installed in every run: passing
   a given `AbortSignal` down, `Promise.allSettled` only when inspected, no `async` function in `new Promise(...)`, CPU-heavy

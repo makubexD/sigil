@@ -141,6 +141,18 @@ Records already in `--out` are skipped, so a stage interrupted by a usage limit 
 `--only R1,R2` runs some requests; `--arms none` runs one arm, for a question only that arm answers
 (does a model do this unasked?). With one arm no request votes, so the verdict is `inconclusive`.
 
+A skill has two more arms, for when the `with` arm can't say what its body adds:
+
+| Arm      | Installs                                              | Prompt                          |
+| -------- | ----------------------------------------------------- | ------------------------------- |
+| `none`   | nothing                                               | the request                     |
+| `with`   | the skill and what its `uses:` brings (rules, agents) | the request                     |
+| `bare`   | the skill alone (`sigil add --no-deps`)               | the request                     |
+| `called` | the skill alone                                       | "Use the `<name>` skill." first |
+
+`--arms none,bare,called` runs them; each arm other than `none` is voted against `none` and printed
+under its own label. `called` skips the quiet request and is judged on `bare`'s.
+
 ## Selftest
 
 `node test/evals/baseline/selftest.mjs` proves the instruments before anything is paid for: a

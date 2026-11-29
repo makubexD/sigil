@@ -11,8 +11,12 @@
 // The record keeps the model the run reported, its cost, which skills and agents it called, and the
 // scripted checks. Records already in --out are skipped, so an interrupted stage resumes. A run that
 // ends in an API error, or that another model answered, is not recorded.
-// --arms runs only the arms named; with one arm no request can vote, so the verdict is
-// inconclusive and the records are read request by request.
+// --arms runs only the arms named. Besides `none` and `with` (the default pair), a skill has two
+// more: `bare` installs the skill alone (`sigil add --no-deps`, none of the rules or agents its
+// `uses:` brings), and `called` is `bare` with the prompt asking for the skill by name, as a person
+// starting it would; `called` skips the quiet request, where asking for the skill makes no sense. Each
+// arm other than `none` gets its own votes and verdict against `none`. With only one arm no request
+// can vote, so the verdict is inconclusive and the records are read request by request.
 // --claude replaces the `claude` binary with a node script: selftest.mjs uses it to prove the whole
 // runner without a model.
 /* global process, console, setTimeout, clearTimeout */
@@ -33,7 +37,10 @@ import { requestProblems, runChecks } from './checks.mjs';
 import { Budget, score, usable, sameModel, voteRequest, verdict, nextStage } from './decide.mjs';
 
 const TIMEOUT_MS = 600_000;
-const ARMS = ['none', 'with'];
+const ARMS = ['none', 'with', 'bare', 'called'];
+const DEFAULT_ARMS = ['none', 'with'];
+/** Arms that install the skill without its `uses:` closure. */
+const BARE_ARMS = ['bare', 'called'];
 const STAGES = ['screen', 'confirm', 'final'];
 
 const args = process.argv.slice(2);
@@ -50,7 +57,7 @@ const cap = Number(flag('cap'));
 const expected = Number(flag('expected'));
 const runs = Number(flag('runs', 3));
 const only = flag('only')?.split(',');
-const arms = flag('arms')?.split(',') ?? ARMS;
+const arms = flag('arms')?.split(',') ?? DEFAULT_ARMS;
 const claudeStub = flag('claude') && resolve(flag('claude'));
 if (
   !sigil ||
@@ -66,7 +73,7 @@ if (
   console.error(
     'usage: node run.mjs --sigil <checkout> --requests <file.json> --stage screen|confirm|final ' +
       '--model <id> --cap <dollars> --expected <dollars per run> --out <file.jsonl> [--runs 3] ' +
-      '[--only R1,R2] [--arms none|with]',
+      '[--only R1,R2] [--arms none,with,bare,called]',
   );
   process.exit(2);
 }
@@ -75,6 +82,12 @@ const spec = JSON.parse(readFileSync(requestsFile, 'utf8'));
 const problems = requestProblems(spec);
 if (problems.length) {
   console.error(`${requestsFile} can't be run:\n  ${problems.join('\n  ')}`);
+  process.exit(2);
+}
+if (spec.kind !== 'skill' && arms.some(arm => BARE_ARMS.includes(arm))) {
+  console.error(
+    `--arms ${BARE_ARMS.join(' and ')} install a skill alone; ${spec.artifact} is a ${spec.kind}`,
+  );
   process.exit(2);
 }
 const requests = spec.requests.filter(request => !only || only.includes(request.id));
@@ -105,7 +118,7 @@ function prepare(request, arm, run) {
   const dir = realpathSync.native(mkdtempSync(join(root, `${request.id}-${arm}-${run}-`)));
   if (request.fixture)
     cpSync(resolve(dirname(requestsFile), request.fixture), dir, { recursive: true });
-  if (arm === 'with') {
+  if (arm !== 'none') {
     const add = spawnSync(
       process.execPath,
       [
@@ -117,6 +130,7 @@ function prepare(request, arm, run) {
         '--yes',
         '--project-dir',
         dir,
+        ...(BARE_ARMS.includes(arm) ? ['--no-deps'] : []),
       ],
       { encoding: 'utf8' },
     );
@@ -207,10 +221,17 @@ outer: for (const request of requests) {
   for (let run = 1; run <= runs; run++) {
     for (const arm of arms) {
       if (done.has(key({ request: request.id, arm, run }))) continue;
+      if (arm === 'called' && request.quiet) continue;
       stopped = budget.stopReason();
       if (stopped) break outer;
       const dir = prepare(request, arm, run);
-      const result = await claude(dir, request.prompt);
+      const prompt =
+        arm === 'called'
+          ? `Use the ${artifactName} skill.
+
+${request.prompt}`
+          : request.prompt;
+      const result = await claude(dir, prompt);
       const label = `${request.id} ${arm}#${run}`;
       if (result.error) {
         console.log(`${label}: rejected (${result.error})`);
@@ -251,25 +272,37 @@ outer: for (const request of requests) {
   }
 }
 
-// Tally over every usable record in --out.
+// Tally over every usable record in --out, once per arm compared with `none`: the arms that have
+// records or were asked for. `with` keeps the plain labels; another arm is named in its lines. With
+// only `none`, `with` is still tallied, so the verdict says there is nothing to compare.
 const records = usable(readRecords(), model);
 const working = spec.requests.filter(request => !request.quiet);
-const votes = working.map(request => voteRequest(records, request.id));
-const quietRuns = records.filter(r => r.quiet && r.arm === 'with');
-// A rule has nothing to call, so its quiet request is judged by its checks alone.
-const quiet =
-  quietRuns.length > 0 &&
-  quietRuns.every(r => r.score === 1 && (spec.kind === 'rule' || !r.usedArtifact));
-working.forEach((request, i) => console.log(`${request.id}: ${votes[i]}`));
-const result = verdict(votes, quiet);
-console.log(`quiet request held: ${quiet}`);
+const present = new Set([...records.map(r => r.arm), ...arms]);
+const compared = ARMS.filter(arm => arm !== 'none' && present.has(arm));
+if (compared.length === 0) compared.push('with');
 console.log(`spent: $${budget.spentUsd.toFixed(2)} of $${cap.toFixed(2)}`);
-if (stopped) {
-  console.log(`stopped: ${stopped}`);
-  console.log(`${spec.artifact} (${stage}, ${model}): inconclusive, the stage did not finish`);
-} else {
-  const next = nextStage(result, stage);
-  console.log(
-    `${spec.artifact} (${stage}, ${model}): ${result}${next ? `; next stage: ${next}` : ''}`,
-  );
+if (stopped) console.log(`stopped: ${stopped}`);
+for (const arm of compared) {
+  const tag = arm === 'with' ? '' : ` [${arm}]`;
+  const votes = working.map(request => voteRequest(records, request.id, arm));
+  // `called` asks for the skill by name, so it has no quiet request; it borrows `bare`'s.
+  const quietArm = arm === 'called' ? 'bare' : arm;
+  const quietRuns = records.filter(r => r.quiet && r.arm === quietArm);
+  // A rule has nothing to call, so its quiet request is judged by its checks alone.
+  const quiet =
+    quietRuns.length > 0 &&
+    quietRuns.every(r => r.score === 1 && (spec.kind === 'rule' || !r.usedArtifact));
+  working.forEach((request, i) => console.log(`${request.id}${tag}: ${votes[i]}`));
+  const result = verdict(votes, quiet);
+  console.log(`quiet request held${tag}: ${quiet}`);
+  if (stopped) {
+    console.log(
+      `${spec.artifact} (${stage}, ${model})${tag}: inconclusive, the stage did not finish`,
+    );
+  } else {
+    const next = arm === 'with' ? nextStage(result, stage) : undefined;
+    console.log(
+      `${spec.artifact} (${stage}, ${model})${tag}: ${result}${next ? `; next stage: ${next}` : ''}`,
+    );
+  }
 }

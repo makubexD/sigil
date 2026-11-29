@@ -76,6 +76,10 @@ assert.equal(action('inconclusive'), 'nothing moves');
 
 // A difference inside the tie margin is a tie; a request with one arm missing is not voted.
 assert.equal(voteRequest(records(0.98, 0.95), 'R1'), 'tie');
+// Another arm votes against none the same way; with no records for that arm the request is missing.
+const asBare = records(1, 0).map(r => (r.arm === 'with' ? { ...r, arm: 'bare' } : r));
+assert.equal(voteRequest(asBare, 'R1', 'bare'), 'win');
+assert.equal(voteRequest(asBare, 'R1'), 'missing');
 assert.equal(
   voteRequest(
     records(1, 0).filter(r => r.arm === 'with'),
@@ -226,6 +230,30 @@ try {
   assert.equal(oneArm.length, example.requests.length);
   assert.match(one.stdout, /inconclusive/);
   assert.equal(stage('bad-arm', '1', ['--arms', 'both']).status, 2);
+  // bare and called: the skill alone, voted against none under their own labels; called skips the
+  // quiet request and borrows bare's.
+  const bare = stage('bare', '1', ['--arms', 'none,bare,called']);
+  assert.equal(bare.status, 0, bare.stderr);
+  assert.match(bare.stdout, /\(screen, claude-haiku-5-5\) \[bare\]: beats/);
+  assert.match(bare.stdout, /\(screen, claude-haiku-5-5\) \[called\]: beats/);
+  assert.match(bare.stdout, /quiet request held \[called\]: true/);
+  const bareRecords = readFileSync(join(runRoot, 'bare.jsonl'), 'utf8')
+    .trim()
+    .split('\n')
+    .map(line => JSON.parse(line));
+  assert.ok(!bareRecords.some(r => r.arm === 'called' && r.quiet), 'called ran the quiet request');
+  const rule = spawnSync(
+    process.execPath,
+    [
+      join(here, 'run.mjs'),
+      ...['--sigil', repo, '--requests', join(here, 'requests', 'ts-security.json')],
+      ...['--stage', 'screen', '--model', MODEL, '--cap', '1', '--expected', '0.01'],
+      ...['--out', join(runRoot, 'rule.jsonl'), '--claude', join(here, 'stub-claude.mjs')],
+      ...['--arms', 'none,bare'],
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(rule.status, 2, 'a rule was run in the bare arm');
 } finally {
   rmSync(runRoot, { recursive: true, force: true });
 }

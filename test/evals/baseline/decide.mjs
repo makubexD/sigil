@@ -44,11 +44,14 @@ function sameModel(reported, asked) {
   );
 }
 
-/** One vote per request: the arm with the higher mean score, or a tie inside the margin. */
-function voteRequest(records, request) {
+/**
+ * One vote per request: `arm` (default `with`) against `none`, by the higher mean score, or a tie
+ * inside the margin.
+ */
+function voteRequest(records, request, arm = 'with') {
   const scores = arm =>
     records.filter(r => r.request === request && r.arm === arm).map(r => r.score);
-  const withArm = scores('with');
+  const withArm = scores(arm);
   const none = scores('none');
   if (withArm.length === 0 || none.length === 0) return 'missing';
   const diff = mean(withArm) - mean(none);

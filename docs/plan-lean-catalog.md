@@ -50,8 +50,9 @@ dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in al
   was called (0 of 30) and neither changed anything. Asked for by name, each was read in every run and was the best arm:
   `cli` 0.98 against 0.93 for its rule and 0.80 for nothing, at about 1.5 times the rule's cost a run. The rule carries
   most of the effect without being called; the body earns its place when a person starts the skill. Both votes tie.
-  Open decision for the owner: whether `cli` and `wizard` become user-invoked only (`disableModelInvocation`, as
-  `release` and `feature` are), so the default listing stops paying for a skill the model does not start.
+  Both stay model-invocable: on a design request Sonnet (probe S2, 2026-11-29) and Opus (S0) start each skill in 3 of 3
+  runs and stay quiet on the neighbouring request; only Haiku does not (S1). Making them user-invoked only would end
+  that on the models that do it. Ledger: `test/evals/skill-firing/results.md`.
 - **The fifteen rules** were cut to the lines the screens support (#240, #246, #248, #249, #256, #261), and every cut was
   run again on the requests behind its kept lines. Rule text with one source file open is now typescript 10.1 KB, csharp
   11.4 KB, react 11.1 KB, python 8.4 KB, angular 14.1 KB.

@@ -322,7 +322,7 @@
   "claude/plugins/hook-protect-config/.claude-plugin/plugin.json": "97c2d4c535c974aff54f676cc0a179ad0f799b7ec53383ec84f5775e22c458f6",
   "claude/plugins/hook-protect-config/hooks/hooks.json": "ec5f5e05dbbabb9017dd939f1ebba143e2f4fb095acd6d61187d393cecc102fa",
   "claude/plugins/hook-reviewer-bash-guard/.claude-plugin/plugin.json": "8158bdd7663fbaadfa97d1f685275dbb5a588eb0d1be9ac8f024fe19923fd85b",
-  "claude/plugins/hook-reviewer-bash-guard/hooks/hooks.json": "48cf335c5c460319f3666ed8804bb94afcb86fc4889643af83c69aacdc8d4f55",
+  "claude/plugins/hook-reviewer-bash-guard/hooks/hooks.json": "6628657ec225513c30fe9d6573c7a9bd8743f8ec05f20b5e2c4e4cc1880d37f6",
   "claude/plugins/hook-worker-mode-guard/.claude-plugin/plugin.json": "e309b83790fbc184f09c845338d5a3a06991e5c8445dc849d78ec18dee3219a2",
   "claude/plugins/hook-worker-mode-guard/hooks/hooks.json": "68c4a575f1a38aac1171ddb663088d3f200ffc17ee0a2e8735c34d991d65ad72",
   "claude/plugins/mcp-ado/.claude-plugin/plugin.json": "62fdd80b471c51605020eedc07b359d8596f55b33afe16187fdf074f83fe5e25",
@@ -940,5 +940,5 @@
   "opencode/.opencode/agents/wizard-auditor.md": "97ddab3531af2a8a3d866268f66b3ee0d54c79f7da5fe79bedbf62976c801206",
   "opencode/.opencode/commands/shared-author-artifact.md": "15fdb486f9ab92883f5bee96d8c45d5d22e9493016ea75c3c0283e5b54d8b661",
   "opencode/AGENTS.md": "2c6ded365300dad30f6e649027e5d1cb13ca0c9e96eb6b6df9c9c4616bd58a31",
-  "registry.json": "121704c8fea1e9e092402cf62018f88fed5b2196b369155665d816f56cb42845"
+  "registry.json": "0723efb6905a65ed997bcc7940231f963c899ccea5786180b42633163651ebd0"
 }

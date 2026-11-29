@@ -72,6 +72,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `shared/reviewer-bash-guard` lets the read-only reviewers write into Claude Code's own temp folder (`/tmp/claude-<uid>/…`,
+  `%TEMP%\claude\…`), where Claude Code tells agents to put scratch files (#220). In real use it had blocked them 65 times in
+  one repo, mostly `mkdir -p` and redirects into that folder. A redirect, or a file command such as `mkdir`, `touch`, `rm`,
+  `chmod` or `tee`, goes through when every path it writes is an absolute, forward-slash path inside the folder, with only
+  the flags that keep the write there; `cp` only needs its destination there. Anything the shell could read differently (a
+  quote, backslash, variable, glob, `.` or `..`, a symlink out, a relative path, a target-directory flag) still counts as
+  outside, `ln` is never allowed, and inline code (`python -c`, `node -e`) stays blocked. The guard also now catches
+  `>&file` and commands started through `env` with flags, and no longer reads a quoted search term such as
+  `pytest -k "install"` as a package install.
 - `sigil release` now dates the changelog entry in your own time zone. It used UTC, so an evening release west of Greenwich got
   tomorrow's date.
 - `npm run build` keeps `dist-cli/cli.js` executable, so a linked `sigil` no longer fails with Permission denied after a rebuild.

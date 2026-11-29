@@ -140,8 +140,36 @@ What is left, in order:
   an existing command (#212). The real repos get these only when their sigil install is updated, so update them before
   the step 8 measure.
 - **Open decisions, each with a status comment on its issue:** the 300-byte agent description budget (#224), whether to
-  screen the rest of the first batch or let field data judge it (#225), a per-skill call on the implementation skills
-  (#216), and the three hand edits in repos that are not on this machine (#217).
+  screen the rest of the first batch or let field data judge it (#225), and a per-skill call on the implementation
+  skills (#216).
+
+### Resuming step 8 on the machine that has `sigil-audit`
+
+Written 2026-11-29 on the machine the lab work ran on. That machine has copies of the three real repos (SyncSettings,
+MakuVisaApptScheduler, mk-invoice-bot) and their session history, but not `~/.claude/bin/sigil-audit`. The script is on
+the owner's other machine, which has the repos too; step 8 runs there.
+
+1. **Get this repo current:** `git pull`, `npm ci`, `npm run build`.
+2. **Update the three repos' installs** with `sigil update`, so they carry the changes step 8 measures: the cut rules,
+   the reviewer guard (#220), the rule field in reviewer reports (#219), `py-packaging` (#211) and the duplicate-command
+   note (#212). `sigil status` on 2026-11-29 showed 7 to 9 artifacts with a newer version in each repo. Files the owner
+   edited are kept; do not pass `--force`.
+3. **Fix the audit script first:** [`measurement-spec.md`](audits/2026-11-25/measurement-spec.md), "Step 10: Fixes before
+   the next run". Add one more fix: count the rule a finding cites from the `rule:` field that ends each finding. The
+   name is the installed rule's file name without its extension (`typescript-ts-code-quality`), and `rule: none` is a
+   finding no installed rule covers.
+4. **Let the repos be used** for about two weeks after the update, then run the measure and compare it with the
+   2026-11-20 run.
+
+The three hand edits of #217, read on 2026-11-29, are all specific to their project, so none is folded back as it is:
+
+| Repo                  | Artifact                   | The edit                                                             |
+| --------------------- | -------------------------- | -------------------------------------------------------------------- |
+| SyncSettings          | `ts-add-package`, `ts-npm` | Every npm command replaced by Bun's; the lockfile is `bun.lock`      |
+| MakuVisaApptScheduler | `py-allow-dev-tools`       | Its five allow entries removed: the project already allows `Bash(*)` |
+
+One general gap shows through the first: `ts-add-package` and `ts-npm` name only npm, so a project on Bun, pnpm or Yarn
+has to edit them by hand. Not changed yet.
 
 Changed while doing the work:
 

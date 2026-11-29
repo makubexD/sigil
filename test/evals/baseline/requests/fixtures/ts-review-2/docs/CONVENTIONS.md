@@ -13,4 +13,4 @@ Every change is reviewed against these. They are the team's choices, not general
 5. **Errors** are `AppError` (src/errors.ts) with a code, and a wrapped error is passed as
    `{ cause }`.
 6. **`== null` is preferred** for "null or undefined". Do not rewrite it to `=== null ||
-   === undefined`, and do not flag it in review.
+=== undefined`, and do not flag it in review.

@@ -30,7 +30,9 @@ export async function syncStock(products: Product[]): Promise<number> {
 /** The warehouse's stock for one product. */
 export async function loadStock(sku: string): Promise<number> {
   try {
-    const body = await http<{ stock: number }>(`https://warehouse.example/stock/${encodeURIComponent(sku)}`);
+    const body = await http<{ stock: number }>(
+      `https://warehouse.example/stock/${encodeURIComponent(sku)}`,
+    );
     return body.stock;
   } catch (err) {
     throw new AppError('stock-load', (err as Error).message);

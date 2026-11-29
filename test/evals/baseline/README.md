@@ -138,6 +138,8 @@ node test/evals/baseline/run.mjs --sigil . --requests test/evals/baseline/reques
 
 It prints one vote per request, whether the quiet request held, what was spent, and the verdict.
 Records already in `--out` are skipped, so a stage interrupted by a usage limit resumes.
+`--only R1,R2` runs some requests; `--arms none` runs one arm, for a question only that arm answers
+(does a model do this unasked?). With one arm no request votes, so the verdict is `inconclusive`.
 
 ## Selftest
 

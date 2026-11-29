@@ -3,7 +3,7 @@
 //
 //   node run.mjs --sigil <sigil checkout> --requests requests/<file>.json --stage screen|confirm|final
 //                --model <model id> --cap <dollars> --expected <dollars per run>
-//                --out runs/<name>.jsonl [--runs 3] [--only R1,R2] [--claude <stub.mjs>]
+//                --out runs/<name>.jsonl [--runs 3] [--only R1,R2] [--arms none] [--claude <stub.mjs>]
 //
 // Each run: a fresh project under the OS temp dir (a copy of the request's fixture, or an empty
 // folder); in the `with` arm the artifact is installed from the checkout (`sigil add <id>`), in the
@@ -11,6 +11,8 @@
 // The record keeps the model the run reported, its cost, which skills and agents it called, and the
 // scripted checks. Records already in --out are skipped, so an interrupted stage resumes. A run that
 // ends in an API error, or that another model answered, is not recorded.
+// --arms runs only the arms named; with one arm no request can vote, so the verdict is
+// inconclusive and the records are read request by request.
 // --claude replaces the `claude` binary with a node script: selftest.mjs uses it to prove the whole
 // runner without a model.
 /* global process, console, setTimeout, clearTimeout */
@@ -48,11 +50,23 @@ const cap = Number(flag('cap'));
 const expected = Number(flag('expected'));
 const runs = Number(flag('runs', 3));
 const only = flag('only')?.split(',');
+const arms = flag('arms')?.split(',') ?? ARMS;
 const claudeStub = flag('claude') && resolve(flag('claude'));
-if (!sigil || !requestsFile || !out || !model || !STAGES.includes(stage) || !cap || !expected) {
+if (
+  !sigil ||
+  !requestsFile ||
+  !out ||
+  !model ||
+  !STAGES.includes(stage) ||
+  !cap ||
+  !expected ||
+  !arms.length ||
+  arms.some(arm => !ARMS.includes(arm))
+) {
   console.error(
     'usage: node run.mjs --sigil <checkout> --requests <file.json> --stage screen|confirm|final ' +
-      '--model <id> --cap <dollars> --expected <dollars per run> --out <file.jsonl> [--runs 3]',
+      '--model <id> --cap <dollars> --expected <dollars per run> --out <file.jsonl> [--runs 3] ' +
+      '[--only R1,R2] [--arms none|with]',
   );
   process.exit(2);
 }
@@ -191,7 +205,7 @@ function claude(dir, prompt) {
 let stopped;
 outer: for (const request of requests) {
   for (let run = 1; run <= runs; run++) {
-    for (const arm of ARMS) {
+    for (const arm of arms) {
       if (done.has(key({ request: request.id, arm, run }))) continue;
       stopped = budget.stopReason();
       if (stopped) break outer;

@@ -78,7 +78,9 @@ defect planted in the fixture. A case passes when the answer names the defect, i
 its pattern allows, and within about 300 characters of that says where it is: a line number within
 three lines of the planted ones, or the name of the function. A line number counts for the file named
 on its line, or else the last file named above it. It measures which planted defects a review found
-and placed; it does not count false findings or judge how the review reads.
+and placed; it does not judge how the review reads. A set can also plant decoys (`ts-review-2.json`):
+lines that look wrong and are correct, or that the fixture's conventions allow. A decoy passes when
+the review does not flag its line, so false findings cost a review on those lines.
 
 A check measures something the user wanted from the request, not whether the output uses the
 artifact's words. Where no script can grade the output (a report with nothing planted to find), leave
@@ -152,6 +154,10 @@ A skill has two more arms, for when the `with` arm can't say what its body adds:
 
 `--arms none,bare,called` runs them; each arm other than `none` is voted against `none` and printed
 under its own label. `called` skips the quiet request and is judged on `bare`'s.
+
+An agent takes `called` too (`--arms none,with,called`): installed as in `with`, with "Use the
+`<name>` agent." first, as a workflow command such as `/review-changes` dispatches it. It has no
+`bare` arm: an agent's install has nothing to leave out but itself.
 
 ## Selftest
 

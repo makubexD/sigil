@@ -254,6 +254,28 @@ try {
     { encoding: 'utf8' },
   );
   assert.equal(rule.status, 2, 'a rule was run in the bare arm');
+  // An agent takes `called` (a named dispatch) but not `bare`. --only Q1 makes no run: called skips it.
+  const agent = arms =>
+    spawnSync(
+      process.execPath,
+      [
+        join(here, 'run.mjs'),
+        ...['--sigil', repo, '--requests', join(here, 'requests', 'ts-review-2.json')],
+        ...['--stage', 'screen', '--model', MODEL, '--cap', '1', '--expected', '0.01'],
+        ...[
+          '--out',
+          join(runRoot, `agent-${arms}.jsonl`),
+          '--claude',
+          join(here, 'stub-claude.mjs'),
+        ],
+        ...['--arms', arms, '--only', 'Q1'],
+      ],
+      { encoding: 'utf8' },
+    );
+  assert.equal(agent('bare').status, 2, 'an agent was run in the bare arm');
+  const called = agent('called');
+  assert.equal(called.status, 0, called.stderr);
+  assert.doesNotMatch(called.stdout, /Q1 called#/, 'called ran the quiet request');
 } finally {
   rmSync(runRoot, { recursive: true, force: true });
 }

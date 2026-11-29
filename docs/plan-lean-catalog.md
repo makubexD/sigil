@@ -38,7 +38,7 @@ fail with `EPERM` on the Windows machine it ran on; CI passes them.
 ### Step 6 so far
 
 Screens on `claude-haiku-5-5`. Up to 2026-11-27 on the owner's work seat (5 dollars in all, 669 paid runs, 4.85
-dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in all, 17.71 spent). The ledger is
+dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in all, 18.77 spent, plus the uncounted firing probe S2). The ledger is
 [`test/evals/baseline/results.md`](../test/evals/baseline/results.md).
 
 - **Screened:** `ts-generate-tests`, `ts-code-reviewer`, `shared/cli`, `shared/wizard`, `shared/code-reviewer`, and the
@@ -67,7 +67,13 @@ dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in al
   with); confirming before `item prune` and keeping a renamed command with a deprecation warning (`cli-rules`); showing
   the equivalent command at the wizard's review (`wizard-rules`, 0 of 3, 3 of 3).
 - **`shared/code-reviewer`:** Haiku found all 27 planted defects with nothing installed, so the set can't separate the
-  arms. A set that can needs defects Haiku misses, or a grade on false findings.
+  arms.
+- **`ts-code-reviewer`, a harder set** (batch `review-2`, `ts-review-2.json`: team conventions, defects that need a
+  second module, and decoys that cost a review its false findings): Haiku with nothing installed still scored 0.97,
+  found 11 of 12 cross-file defects and flagged none of 15 decoys. Installed, the agent was never dispatched; asked for
+  by name, it cost about 40 times more a run and scored 0.70 on five runs. Three sets now agree: on single-file reviews
+  the lab can't see what a reviewer adds. Its measure is step 8's field data, where the reviewers are the artifacts with
+  real use. Lesson for a next set: a convention has to be one a careful programmer would not guess.
 - **The larger models** (batch `larger-1`, the `none` arm only, 14.75 dollars): eight of the fourteen kept lines are
   still needed on `claude-sonnet-5-5` and `claude-opus-5-5`, which left them out about as often as Haiku did: the `fetch`
   timeout, `ConfigureAwait(false)`, the React error reporter and Error Boundary, and the four `cli` and `wizard`
@@ -108,12 +114,11 @@ asked for. The rest of the protocol is in
 
 What is left, in order:
 
-| #   | Work                                                                                  | Ready to run            | Haiku cost, about |
-| --- | ------------------------------------------------------------------------------------- | ----------------------- | ----------------- |
-| 1   | A `code-reviewer` set Haiku does not ace: subtler defects, and a grade on false finds | no: requests needed     | 0.20              |
-| 2   | The lines each cut kept untested (listed per cut in the ledger)                       | no: requests needed     | 0.05 a line       |
-| 3   | The conventions, documentation and code-quality rules; the other skills and agents    | no: request sets needed | 0.30 an artifact  |
-| 4   | Step 8                                                                                | in two weeks            | none              |
+| #   | Work                                                                               | Ready to run            | Haiku cost, about |
+| --- | ---------------------------------------------------------------------------------- | ----------------------- | ----------------- |
+| 1   | Step 8: the field measure, the one that can judge the reviewers                    | in two weeks            | none              |
+| 2   | The lines each cut kept untested (listed per cut in the ledger)                    | no: requests needed     | 0.05 a line       |
+| 3   | The conventions, documentation and code-quality rules; the other skills and agents | no: request sets needed | 0.30 an artifact  |
 
 - **The other skills** can be screened with `--arms none,with,bare,called`, so a skill the model does not start is
   still measured on its body.

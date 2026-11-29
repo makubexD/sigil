@@ -14,7 +14,9 @@
 // --arms runs only the arms named. Besides `none` and `with` (the default pair), a skill has two
 // more: `bare` installs the skill alone (`sigil add --no-deps`, none of the rules or agents its
 // `uses:` brings), and `called` is `bare` with the prompt asking for the skill by name, as a person
-// starting it would; `called` skips the quiet request, where asking for the skill makes no sense. Each
+// starting it would. An agent has `called` too: installed as in `with`, the prompt asking for the
+// agent by name, as a workflow command dispatching it would. `called` skips the quiet request, where
+// asking for the artifact makes no sense. Each
 // arm other than `none` gets its own votes and verdict against `none`. With only one arm no request
 // can vote, so the verdict is inconclusive and the records are read request by request.
 // --claude replaces the `claude` binary with a node script: selftest.mjs uses it to prove the whole
@@ -39,7 +41,7 @@ import { Budget, score, usable, sameModel, voteRequest, verdict, nextStage } fro
 const TIMEOUT_MS = 600_000;
 const ARMS = ['none', 'with', 'bare', 'called'];
 const DEFAULT_ARMS = ['none', 'with'];
-/** Arms that install the skill without its `uses:` closure. */
+/** Arms that install a skill without its `uses:` closure (an agent in `called` installs as in `with`). */
 const BARE_ARMS = ['bare', 'called'];
 const STAGES = ['screen', 'confirm', 'final'];
 
@@ -84,10 +86,12 @@ if (problems.length) {
   console.error(`${requestsFile} can't be run:\n  ${problems.join('\n  ')}`);
   process.exit(2);
 }
-if (spec.kind !== 'skill' && arms.some(arm => BARE_ARMS.includes(arm))) {
-  console.error(
-    `--arms ${BARE_ARMS.join(' and ')} install a skill alone; ${spec.artifact} is a ${spec.kind}`,
-  );
+if (spec.kind !== 'skill' && arms.includes('bare')) {
+  console.error(`--arms bare installs a skill alone; ${spec.artifact} is a ${spec.kind}`);
+  process.exit(2);
+}
+if (!['skill', 'agent'].includes(spec.kind) && arms.includes('called')) {
+  console.error(`--arms called asks for a skill or an agent; ${spec.artifact} is a ${spec.kind}`);
   process.exit(2);
 }
 const requests = spec.requests.filter(request => !only || only.includes(request.id));
@@ -130,7 +134,7 @@ function prepare(request, arm, run) {
         '--yes',
         '--project-dir',
         dir,
-        ...(BARE_ARMS.includes(arm) ? ['--no-deps'] : []),
+        ...(BARE_ARMS.includes(arm) && spec.kind === 'skill' ? ['--no-deps'] : []),
       ],
       { encoding: 'utf8' },
     );
@@ -227,7 +231,7 @@ outer: for (const request of requests) {
       const dir = prepare(request, arm, run);
       const prompt =
         arm === 'called'
-          ? `Use the ${artifactName} skill.
+          ? `Use the ${artifactName} ${spec.kind}.
 
 ${request.prompt}`
           : request.prompt;

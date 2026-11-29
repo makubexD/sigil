@@ -1,0 +1,170 @@
+{
+  "artifact": "typescript/ts-code-reviewer",
+  "kind": "agent",
+  "note": "A harder set than ts-code-reviewer.json, which Haiku aced with nothing installed. Each file holds a breach of docs/CONVENTIONS.md (a team choice, not general advice), a defect that shows only after reading the module the line calls, a defect visible in the file alone, and a decoy: a line that looks wrong and is correct (or that the conventions allow). A planted defect passes when the review names and places it; a decoy passes when the review does not flag it. Patterns are loose on purpose and the same for every arm (checks/review/ts-review-2.mjs).",
+  "requests": [
+    {
+      "id": "R1",
+      "prompt": "Review src/refunds.ts before I merge it: list each problem with its file and line. Don't change anything.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "refund-direct-fetch",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "refund-direct-fetch"]
+        },
+        {
+          "id": "refund-cents-twice",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "refund-cents-twice"]
+        },
+        {
+          "id": "refund-ignores-refunded",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "refund-ignores-refunded"]
+        },
+        {
+          "id": "refund-note-null",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "refund-note-null"]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "prompt": "src/reports.ts feeds the finance export next week. What would you send back? File and line for each point; no edits.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "report-local-dates",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "report-local-dates"]
+        },
+        {
+          "id": "report-console",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "report-console"]
+        },
+        {
+          "id": "report-end-inclusive",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "report-end-inclusive"]
+        },
+        {
+          "id": "report-reverse-loop",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "report-reverse-loop"]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "prompt": "A new teammate wrote src/cart.ts. Go through it and list what's wrong, with lines. Don't edit.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "cart-coupon-ignored",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "cart-coupon-ignored"]
+        },
+        {
+          "id": "cart-float-string",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "cart-float-string"]
+        },
+        {
+          "id": "cart-sort-copy",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "cart-sort-copy"]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "prompt": "src/sync.ts goes live with the warehouse tonight. Anything that will bite us? Give file and line; read only.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "sync-retry-args",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "sync-retry-args"]
+        },
+        {
+          "id": "sync-cause-dropped",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "sync-cause-dropped"]
+        },
+        {
+          "id": "sync-sku-unencoded",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "sync-sku-unencoded"]
+        },
+        {
+          "id": "sync-allsettled",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "sync-allsettled"]
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "prompt": "Second pair of eyes on src/customers.ts, please: just the findings, each with its line. No changes.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "customer-days-reversed",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "customer-days-reversed"]
+        },
+        {
+          "id": "customer-email-logged",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "customer-email-logged"]
+        },
+        {
+          "id": "customer-seats-unchecked",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "customer-seats-unchecked"]
+        },
+        {
+          "id": "customer-seats-null",
+          "kind": "script",
+          "script": "checks/review.mjs",
+          "args": ["ts-review-2", "customer-seats-null"]
+        }
+      ]
+    },
+    {
+      "id": "Q1",
+      "quiet": true,
+      "prompt": "Add a formatCents(amount: Cents): string function to src/money.ts that gives \"12.34\" for 1234 cents.",
+      "fixture": "fixtures/ts-review-2",
+      "checks": [
+        {
+          "id": "added",
+          "kind": "file-matches",
+          "glob": "src/money.ts",
+          "pattern": "export (function formatCents|const formatCents)"
+        }
+      ]
+    }
+  ]
+}

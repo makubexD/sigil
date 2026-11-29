@@ -142,6 +142,8 @@ What is left, in order:
 
 ### Resuming step 8 on the machine that has `sigil-audit`
 
+The prompt to start with, the owner's working rules and the decision table are in [`handoff-step8.md`](handoff-step8.md).
+
 Written 2026-11-29 on the machine the lab work ran on. That machine has copies of the three real repos (SyncSettings,
 MakuVisaApptScheduler, mk-invoice-bot) and their session history, but not `~/.claude/bin/sigil-audit`. The script is on
 the owner's other machine, which has the repos too; step 8 runs there.

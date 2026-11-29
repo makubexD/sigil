@@ -2,7 +2,7 @@
 id: angular/ng-security
 kind: rule
 title: Security (Angular)
-description: Angular security invariants — no client-side secrets, XSS/sanitization, injection prevention, safe I/O
+description: Angular security invariants — no client-side secrets, why a bypassSecurityTrust call is trusted, no code built from user data, allowlisted URLs, server-side authorization
 language: angular
 appliesTo:
   - "**/*.ts"
@@ -18,12 +18,9 @@ appliesToRationale: Scoped to TypeScript and HTML because the two threat surface
 
 - Everything in the bundle is public: no credentials, tokens or keys in source, `environment*.ts`, logs or error
   messages. The client gets short-lived tokens from a server at runtime.
-- Never call `bypassSecurityTrust*` on untrusted input; any call carries a comment saying why the content is
-  trusted. `[innerHTML]` binds only sanitized or static content.
+- Any `bypassSecurityTrust*` call carries a comment saying why the content is trusted.
 - No `eval`, `new Function(...)` or template compilation from user data; no `element.innerHTML =` or
   `document.write`.
-- Build query strings with `HttpParams`. A URL or host built from user input is allowlisted before a request or a
-  redirect. Tokens go in headers through an interceptor, never in a URL.
+- A URL or host built from user input is allowlisted before a request or a redirect. Tokens are attached by an
+  HTTP interceptor.
 - A route guard or an `@if` on a role is UX only; the server authorizes every privileged operation.
-- Tokens and IDs come from `crypto.getRandomValues()` or `crypto.randomUUID()`, never `Math.random()`.
-- No tokens or PII in `localStorage` / `sessionStorage`: in-memory tokens or `HttpOnly` cookies set by the server.

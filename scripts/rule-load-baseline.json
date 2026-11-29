@@ -4,8 +4,8 @@
     "reason": "ts-security, ts-async and ts-logging cut to the lines the baseline screens did not show the model already follows (#225)"
   },
   "angular": {
-    "bytes": 15865,
-    "reason": "Angular rules cut to checkable one-liners; ng-git and ng-dependencies scoped to their own files (#223)"
+    "bytes": 14445,
+    "reason": "ng-security, ng-async and ng-logging cut to the lines the baseline screens did not show the model already follows (#225)"
   },
   "react": {
     "bytes": 11339,

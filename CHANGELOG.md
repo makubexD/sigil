@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The add-package skills follow the repo's lockfile instead of assuming npm (#217). `ts-add-package`, `ng-add-package`, `ts-npm`
+  and `ng-npm` now say to use the tool the lockfile names (`bun.lock`, `pnpm-lock.yaml`, `yarn.lock`) and never to run
+  `npm install` there; `react-add-package`, which already detected pnpm and Yarn, also detects Bun. In a Bun project,
+  `claude-haiku-5-5` asked to use `ts-add-package` tried a real `npm install` in 4 of 9 runs with the old text and in 0 of 9
+  with the new one. `claude-sonnet-5-5` used Bun with either text (3 of 3 each).
 - Reviewer reports name the rule each finding breaks (#219). Every finding in a severity-graded report now ends with
   ``rule: `<name>` ``, the installed rule's file name, or `rule: none`. This covers the code reviewers, security auditors,
   architecture reviewers and performance profilers of all five languages, the Angular template reviewer and the shared

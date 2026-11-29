@@ -14,6 +14,9 @@ tags:
 appliesToRationale: Scoped to npm's own manifest, lockfile, and registry-config files — the exact three files supply-chain hygiene (lockfile integrity, token hygiene) concerns.
 ---
 
+This rule names npm's commands and files. In a repo whose lockfile is `bun.lock`, `pnpm-lock.yaml` or `yarn.lock`,
+apply each point with that tool's equivalent, and never run `npm install` there: it writes a second lockfile.
+
 ## Lockfile Integrity
 
 Commit `package-lock.json` in every project. It records the exact version, resolved URL, and

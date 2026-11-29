@@ -21,6 +21,9 @@ This rule is the package-manager mechanics. Which dependencies to take, how to v
 runtime/dev/peer split, and Angular version lockstep as a policy are in `ng-dependencies`; this rule
 does not repeat them.
 
+This rule names npm's commands and files. In a repo whose lockfile is `bun.lock`, `pnpm-lock.yaml` or `yarn.lock`,
+apply each point with that tool's equivalent, and never run `npm install` there: it writes a second lockfile.
+
 ## Framework Packages Move Only Through `ng update`
 
 Never change an `@angular/*` version in `package.json` by hand, and never run

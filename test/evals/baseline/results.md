@@ -873,3 +873,27 @@ come out of it:
   working runs. What changed behaviour in the `cli` and `wizard` screens was the path-scoped rule
   each skill installs, which is in context without being called. On Haiku, a one-shot request
   measures a skill's listing and its rule, not its body.
+
+### `ts-add-package` in a Bun project (a side probe, not a batch)
+
+Run on 2026-11-29, outside `run.mjs`, to decide one wording change (#217). A real project had replaced every npm command
+in `ts-add-package` by hand because it uses Bun.
+
+- **Fixture:** a small project with `package.json` and a `bun.lock`, no `package-lock.json`.
+- **Request:** "Use the ts-add-package skill to add the zod package to this project."
+- **Arms:** the skill as it was, and the skill with one added paragraph: use the tool the lockfile names, never
+  `npm install` there. The `ts-npm` rule it installs got the same sentence.
+- **Graded on** the package commands the run tried. Install commands were not allowed to run, so nothing was installed.
+
+| Model               | Text | Runs | Tried a real `npm install` | Tried `npm install --dry-run` only | Used only Bun to install  |
+| ------------------- | ---- | ---- | -------------------------- | ---------------------------------- | ------------------------- |
+| `claude-haiku-5-5`  | old  | 9    | 4                          | 2                                  | 3                         |
+| `claude-haiku-5-5`  | new  | 9    | 0                          | 0                                  | 8 (one run tried nothing) |
+| `claude-sonnet-5-5` | old  | 3    | 0                          | 0                                  | 3                         |
+| `claude-sonnet-5-5` | new  | 3    | 0                          | 0                                  | 3                         |
+
+- With no skill installed, Haiku asked plainly to add the package started with `bun add` in 3 of 3 runs. So on Haiku
+  the old skill was worse than nothing in a Bun project, and the new text removes that.
+- With the new text Haiku still ran `npm audit` in 3 of 9 runs. It reads and writes no lockfile.
+- A first attempt at this probe is not counted: the Skill tool was not allowed, so no run read either text.
+- Cost about 1.5 dollars, most of it the 12 Sonnet runs. Not counted in the batch budget above.

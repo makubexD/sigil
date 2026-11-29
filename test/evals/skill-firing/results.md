@@ -34,12 +34,25 @@ user-invoked only are left out.
   and a wording change is tried only where Opus and Haiku both miss.
 - The quiet prompts are not run: a model that fires less cannot fail them.
 
+**Probe S2** (registered 2026-11-29, before any run): F8, Q8, F9 and Q9 (`cli` and `wizard`), 3 runs
+each, `claude-sonnet-5-5`, catalog at master on the day of the run.
+
+- **H15**: Sonnet fires `cli` and `wizard` on F8 and F9 in at least 2 of 3 runs each, and stays quiet
+  on Q8 and Q9 in at least 2 of 3.
+- Why: the baseline gate (`../baseline/results.md`, `shared-2`) found both skills help only when
+  they are read, and Haiku never starts them. Opus did in S0. The open question is whether they
+  should become user-invoked only, which would end firing on every model.
+- **Decision rule**: if Sonnet and Opus both fire on F8 and F9, model invocation stays: the listing
+  line is earning its place on the larger models. If neither does, the plan recommends user-invoked
+  only. A split is reported to the owner as it stands.
+
 ## Runs
 
-| Date       | Probe                                     | Commit                                                     | Model              | Result                                                                                                                                                              |
-| ---------- | ----------------------------------------- | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-10-19 | S0 (`runs/s0.jsonl`), Claude Code 2.1.301 | catalog `3b96e03`, runner `4cd25fe`                        | `claude-opus-5-5`  | **H13 holds**: 54 of 54 runs correct; each of F1–F9 fired its skill 3 of 3, each of Q1–Q9 stayed quiet 3 of 3                                                       |
-| 2026-11-26 | S1 (`runs/s1-haiku.jsonl`)                | catalog `e215772` plus the unmerged baseline request files | `claude-haiku-5-5` | **H14 fails**: 13 of 21 runs fired. 3 of 3: `ts-audit-deps`, `ts-document`, `ts-sync-tests`. 1 of 3: `ts-generate-tests`. 0 of 3: `ts-add-package`, `cli`, `wizard` |
+| Date       | Probe                                     | Commit                                                     | Model               | Result                                                                                                                                                              |
+| ---------- | ----------------------------------------- | ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-19 | S0 (`runs/s0.jsonl`), Claude Code 2.1.301 | catalog `3b96e03`, runner `4cd25fe`                        | `claude-opus-5-5`   | **H13 holds**: 54 of 54 runs correct; each of F1–F9 fired its skill 3 of 3, each of Q1–Q9 stayed quiet 3 of 3                                                       |
+| 2026-11-26 | S1 (`runs/s1-haiku.jsonl`)                | catalog `e215772` plus the unmerged baseline request files | `claude-haiku-5-5`  | **H14 fails**: 13 of 21 runs fired. 3 of 3: `ts-audit-deps`, `ts-document`, `ts-sync-tests`. 1 of 3: `ts-generate-tests`. 0 of 3: `ts-add-package`, `cli`, `wizard` |
+| 2026-11-29 | S2 (`runs/s2-sonnet.jsonl`)               | catalog `b5a4dd3`                                          | `claude-sonnet-5-5` | **H15 holds**: 12 of 12 runs correct; F8 fired `cli` and F9 fired `wizard` 3 of 3, Q8 and Q9 stayed quiet 3 of 3                                                    |
 
 **S0.** No listing changes, per the decision rule. Reported, not gated:
 
@@ -51,6 +64,15 @@ user-invoked only are left out.
   The runner change in `4cd25fe` only creates the records folder; the catalog under test is master `3b96e03`.
 - What this does not show: firing on other models, in other languages' skills, or on prompts written by someone who
   has not read the listings (see Limits).
+
+**S2.** Model invocation stays for `cli` and `wizard`, per its decision rule: Sonnet and Opus both
+start them on a design request, and both stay quiet on the neighbouring one. Only Haiku does not.
+
+- So the listing line earns its place on the larger models, which is where a design request is
+  most likely to be sent. The baseline gate showed the body helps once read (`shared-2`).
+- Not run: Opus on a change request (adding a command to an existing CLI, as the baseline `cli`
+  requests do). It could not change the decision, so the money was kept.
+- Not recorded: cost, as in S1. Runs stop at the first skill call.
 
 **S1.** No listing changes, per its decision rule: Opus fired all seven of these in S0, so no skill is
 missed by both models.

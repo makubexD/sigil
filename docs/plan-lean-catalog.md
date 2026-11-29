@@ -37,8 +37,8 @@ fail with `EPERM` on the Windows machine it ran on; CI passes them.
 
 ### Step 6 so far
 
-Run on `claude-haiku-5-5` only. Up to 2026-11-27 on the owner's work seat (5 dollars in all, 669 paid runs, 4.85
-dollars); from 2026-11-28 on the owner's personal subscription (3 dollars a day, 10 in all). The ledger is
+Screens on `claude-haiku-5-5`. Up to 2026-11-27 on the owner's work seat (5 dollars in all, 669 paid runs, 4.85
+dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in all, 16.63 spent). The ledger is
 [`test/evals/baseline/results.md`](../test/evals/baseline/results.md).
 
 - **Screened:** `ts-generate-tests`, `ts-code-reviewer`, `shared/cli`, `shared/wizard`, `shared/code-reviewer`, and the
@@ -61,15 +61,21 @@ dollars); from 2026-11-28 on the owner's personal subscription (3 dollars a day,
   the equivalent command at the wizard's review (`wizard-rules`, 0 of 3, 3 of 3).
 - **`shared/code-reviewer`:** Haiku found all 27 planted defects with nothing installed, so the set can't separate the
   arms. A set that can needs defects Haiku misses, or a grade on false findings.
-- **Not done:** the confirm and final stages; every other skill and agent; the conventions, documentation and
-  code-quality rules; any model other than Haiku. Those stay untested, not tied.
+- **The larger models** (batch `larger-1`, the `none` arm only, 14.75 dollars): eight of the fourteen kept lines are
+  still needed on `claude-sonnet-5-5` and `claude-opus-5-5`, which left them out about as often as Haiku did: the `fetch`
+  timeout, `ConfigureAwait(false)`, the React error reporter and Error Boundary, and the four `cli` and `wizard`
+  conventions. The other six (the injected logger in three languages, a shared `AbortSignal`, a forwarded
+  `CancellationToken`, a quiet loop) they follow unasked. All fourteen stay, because the rules ship to Haiku too.
+- **Not done:** the confirm and final stages as the protocol defines them (no screen was won); every other skill and
+  agent; the conventions, documentation and code-quality rules. Those stay untested, not tied.
 - **A limit on what the cuts mean:** a line was cut on three clean runs of one request. Two lines that held in two runs
   of three failed in the third, so a cut line can still be one the model sometimes breaks.
 
 ### Continuing
 
 Items 1 to 4 of the earlier list (the React rerun, the Angular screens and cut, the `cli`, `wizard` and
-`shared/code-reviewer` screens) ran on 2026-11-28 on the owner's personal subscription, for 1.88 dollars.
+`shared/code-reviewer` screens) ran on 2026-11-28 on the owner's personal subscription, for 1.88 dollars; the kept lines
+on the larger models followed the same day, for 14.75.
 
 Set up once on a new machine:
 
@@ -88,25 +94,21 @@ node run.mjs --sigil <checkout> --requests requests/<set>.json --stage screen \
 ```
 
 A stopped screen resumes from its `--out` file and pays for no run twice. On Haiku a rule screen costs 0.20 to 0.35
-dollars (36 runs), a `cli` screen 0.31 and a `wizard` screen 0.53. The rest of the protocol is in
+dollars (36 runs), a `cli` screen 0.31 and a `wizard` screen 0.53. A run costs about 0.10 on Sonnet and 0.21 on Opus.
+`--arms none` runs the no-artifact arm alone. The rest of the protocol is in
 [`test/evals/baseline/README.md`](../test/evals/baseline/README.md).
 
 What is left, in order:
 
 | #   | Work                                                                                  | Ready to run            | Haiku cost, about |
 | --- | ------------------------------------------------------------------------------------- | ----------------------- | ----------------- |
-| 1   | The kept lines on `claude-sonnet-5-5` and `claude-opus-5-5`                           | yes, with `--model`     | not measured      |
-| 2   | A skill arm without its rule, so a `cli` or `wizard` screen measures the skill body   | no: harness change      | none to build     |
-| 3   | A `code-reviewer` set Haiku does not ace: subtler defects, and a grade on false finds | no: requests needed     | 0.20              |
-| 4   | The lines each cut kept untested (listed per cut in the ledger)                       | no: requests needed     | 0.05 a line       |
-| 5   | The conventions, documentation and code-quality rules; the other skills and agents    | no: request sets needed | 0.30 an artifact  |
-| 6   | Step 8                                                                                | in two weeks            | none              |
+| 1   | A skill arm without its rule, so a `cli` or `wizard` screen measures the skill body   | no: harness change      | none to build     |
+| 2   | A `code-reviewer` set Haiku does not ace: subtler defects, and a grade on false finds | no: requests needed     | 0.20              |
+| 3   | The lines each cut kept untested (listed per cut in the ledger)                       | no: requests needed     | 0.05 a line       |
+| 4   | The conventions, documentation and code-quality rules; the other skills and agents    | no: request sets needed | 0.30 an artifact  |
+| 5   | Step 8                                                                                | in two weeks            | none              |
 
-- **Item 1 is outside the step's protocol**, which sends only a screen winner to the larger models, and no screen was
-  won. It is listed because the cuts assume a line Haiku follows unasked is one the larger models follow too, and the
-  lines that changed Haiku's behaviour may not change theirs. Run one request on each model first to learn the price:
-  Sonnet coding runs were never recorded.
-- **Item 2:** Haiku called `cli` and `wizard` in none of 30 runs, and their wins came from the rule each installs. A
+- **Item 1:** Haiku called `cli` and `wizard` in none of 30 runs, and their wins came from the rule each installs. A
   third arm (the skill with its `uses:` rules left out), or a prompt that starts the skill, would show what the 60 and
   74 KB bodies add when they are read.
 - **A rule cut follows a screen, as before:** a line every no-rule run followed is cut, a line that changed behaviour or

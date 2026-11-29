@@ -190,7 +190,7 @@ assert.match(requestProblems(noQuiet).join('\n'), /want 1 quiet/);
 // The runner, end to end, on a stub that does better when the skill is installed.
 const repo = join(here, '..', '..', '..');
 const runRoot = mkdtempSync(join(tmpdir(), 'sigil-baseline-run-'));
-const stage = (name, cap) =>
+const stage = (name, cap, extra = []) =>
   spawnSync(
     process.execPath,
     [
@@ -198,6 +198,7 @@ const stage = (name, cap) =>
       ...['--sigil', repo, '--requests', join(here, 'requests', 'example.json')],
       ...['--stage', 'screen', '--model', MODEL, '--cap', cap, '--expected', '0.01', '--runs', '1'],
       ...['--out', join(runRoot, `${name}.jsonl`), '--claude', join(here, 'stub-claude.mjs')],
+      ...extra,
     ],
     { encoding: 'utf8' },
   );
@@ -214,6 +215,17 @@ try {
   assert.match(cut.stdout, /stopped: cap reached/);
   assert.match(cut.stdout, /inconclusive, the stage did not finish/);
   assert.equal(readFileSync(join(runRoot, 'cut.jsonl'), 'utf8').trim().split('\n').length, 1);
+  // --arms none: only the no-artifact arm runs, and with nothing to compare no request votes.
+  const one = stage('one-arm', '1', ['--arms', 'none']);
+  assert.equal(one.status, 0, one.stderr);
+  const oneArm = readFileSync(join(runRoot, 'one-arm.jsonl'), 'utf8').trim().split('\n');
+  assert.ok(
+    oneArm.every(line => JSON.parse(line).arm === 'none'),
+    'a with run was made',
+  );
+  assert.equal(oneArm.length, example.requests.length);
+  assert.match(one.stdout, /inconclusive/);
+  assert.equal(stage('bad-arm', '1', ['--arms', 'both']).status, 2);
 } finally {
   rmSync(runRoot, { recursive: true, force: true });
 }

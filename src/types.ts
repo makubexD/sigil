@@ -549,6 +549,13 @@ export interface Target {
   readonly sharesSkillFilesWith?: readonly string[];
 
   /**
+   * Project folders where this tool still reads commands written before it had skills (Claude
+   * Code's `.claude/commands`). sigil never writes there; `add` and `status` look there for a
+   * command an installed skill duplicates (src/commands/command-overlaps.ts).
+   */
+  readonly legacyCommandDirs?: readonly string[];
+
+  /**
    * Directories created by `sigil init` for this target (relative to project root).
    * Declaring them here lets the `init` command iterate all targets without hardcoding
    * target names or directory structures in shared CLI code.

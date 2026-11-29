@@ -65,6 +65,7 @@ import {
   CLAUDE_AUTHORING_FIELDS,
   CLAUDE_INIT_DIRS,
   CLAUDE_PROJECT_MARKERS,
+  CLAUDE_LEGACY_COMMAND_DIRS,
   CLAUDE_VOCABULARY,
 } from './metadata';
 import { CLAUDE_OUTPUT_CONTRACTS } from './contracts';
@@ -118,6 +119,7 @@ export class ClaudeCodeTarget implements Target {
   readonly capabilities: TargetCapabilities = CLAUDE_CAPABILITIES;
   readonly initDirs: string[] = CLAUDE_INIT_DIRS;
   readonly projectMarkers: string[] = CLAUDE_PROJECT_MARKERS;
+  readonly legacyCommandDirs = CLAUDE_LEGACY_COMMAND_DIRS;
   readonly vocabulary: Partial<Record<ArtifactKind, KindVocabulary>> = CLAUDE_VOCABULARY;
 
   /**

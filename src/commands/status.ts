@@ -7,7 +7,7 @@
  */
 import { detectProjectTarget } from '../cli-helpers';
 import { getAllTargets, getTarget, retiredConfigDestinationsOf } from '../targets';
-import { duplicateLoads } from './status-overlaps';
+import { statusOverlapNotes } from './command-overlaps';
 import { computeStatus, type CurrentTemplateOf } from '../manifest';
 import { entryKey, staleEntries, statusHooks } from '../freshness';
 import { requireManifest } from './shared/manifest';
@@ -233,13 +233,13 @@ export async function runStatus(opts: StatusOptions): Promise<void> {
   const { results, warnings } = await perCatalogWithPlugins(manifest, opts, build);
 
   if (opts.json) return printStatusJson(results, warnings);
-  printHumanStatus(results, manifest, warnings);
+  printHumanStatus(results, statusOverlapNotes(opts.projectDir, manifest.entries), warnings);
 }
 
 /** Prints the human report: each group's table, the summary, then the overlap and plugin notes. */
 function printHumanStatus(
   results: Parameters<typeof printStatusJson>[0],
-  manifest: ReturnType<typeof requireManifest>,
+  notes: readonly string[],
   pluginWarnings: readonly string[],
 ): void {
   for (const r of results) {
@@ -248,6 +248,6 @@ function printHumanStatus(
   }
   const statuses = results.flatMap(r => r.result.statuses);
   printStatusSummary(statuses);
-  for (const note of duplicateLoads(manifest.entries, getAllTargets())) console.log(`  ℹ  ${note}`);
+  for (const note of notes) console.log(`  ℹ  ${note}`);
   printPluginNotes(statuses, pluginWarnings);
 }

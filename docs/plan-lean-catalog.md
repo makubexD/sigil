@@ -130,6 +130,18 @@ What is left, in order:
 - **Step 8** needs the audit-script fixes in
   [`measurement-spec.md`](audits/2026-11-25/measurement-spec.md) ("Step 10: Fixes before the next run"), built on the
   machine that has `sigil-audit` and the real repos.
+- **Step 8 can count findings by rule (#219, merged in #267).** Every graded reviewer finding ends with
+  ``rule: `<name>` `` or `rule: none`. The name is the installed rule's file name without its extension
+  (`typescript-ts-code-quality`, not `ts-code-quality`), so the audit script counts that form. Checked live on
+  `claude-sonnet-5-5` with five TypeScript rules installed: 29 of 29 graded findings carried the field and 12 named a
+  rule.
+- **Also merged since, from field reports:** the reviewer guard lets reviewers write scratch files (#220), `py-packaging`
+  no longer gives an application library advice (#211), and `sigil add` and `sigil status` note a skill that duplicates
+  an existing command (#212). The real repos get these only when their sigil install is updated, so update them before
+  the step 8 measure.
+- **Open decisions, each with a status comment on its issue:** the 300-byte agent description budget (#224), whether to
+  screen the rest of the first batch or let field data judge it (#225), a per-skill call on the implementation skills
+  (#216), and the three hand edits in repos that are not on this machine (#217).
 
 Changed while doing the work:
 

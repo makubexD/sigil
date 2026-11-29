@@ -807,7 +807,10 @@ All four accept `--project-dir` and `--target`. Step-by-step output for each is 
 
 A non-`up-to-date` row prints its reason on the next line. After the table, `status` also notes any artifact a tool
 loads twice: Copilot reads `.claude/skills` and `.agents/skills` as well as its own folder, so a skill
-installed for Copilot and for Claude Code (or the open standard) appears twice there; keep one install. `status` is
+installed for Copilot and for Claude Code (or the open standard) appears twice there; keep one install. It also notes an
+installed skill that does the same job as a command or skill the project already had: the same name, or the name without
+its language prefix (`py-generate-tests` beside `.claude/commands/generate-tests.md`). `sigil add` prints both notes
+for what it just installed. `status` is
 diagnostic only and never writes. It renders each installed artifact from the current catalog, with your
 `.sigil/overlays.yaml`, and calls it `outdated` exactly when `sigil update` would rewrite it. A config entry (MCP
 server, hook, settings) is `outdated` when the catalog changed its fragment or its provider moved the file it lives

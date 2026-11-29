@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `sigil add` and `sigil status` note an installed skill that duplicates a command or skill the project already had
+  (#212): the same name, or the name without its language prefix, such as `py-generate-tests` beside
+  `.claude/commands/generate-tests.md`. It looks in the folder the skill was written to and, for Claude Code, in
+  `.claude/commands`. It is a note only; nothing is changed or skipped.
 - Pack `review-flow`: `/review-changes` reviews the current change with the reviewer agents the project has installed, the code
   reviewer of each changed language plus the security auditor when the change touches a risky area (#213). It installs no
   reviewer itself and is user-invoked. The "use the installed reviewer" line is gone from the Python, TypeScript and React

@@ -38,6 +38,12 @@ export const CLAUDE_AUTHORING_FIELDS: AuthoringField[] = [
 /** Directories created by `sigil init --target claude`. */
 export const CLAUDE_INIT_DIRS: string[] = ['.claude/skills', '.claude/rules', '.claude/agents'];
 
+/**
+ * Where Claude Code still reads commands written before they merged into skills
+ * (code.claude.com/docs/en/skills: "Your existing .claude/commands/ files keep working").
+ */
+export const CLAUDE_LEGACY_COMMAND_DIRS: readonly string[] = ['.claude/commands'];
+
 /** Presence of .claude/ signals this target is installed in the project. */
 export const CLAUDE_PROJECT_MARKERS: string[] = ['.claude'];
 

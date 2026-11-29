@@ -14,6 +14,7 @@ import { OVERLAYS_FILE } from '../../overlays';
 import { getAllTargets } from '../../targets';
 import { buildEquivalentCommand, printEquivalentCommand, isInteractiveTTY } from '../../wizard';
 import { duplicateLoadsFor } from '../status-overlaps';
+import { commandOverlaps } from '../command-overlaps';
 import type { ConfigRoot } from '../../types';
 import type { AddPlan } from './plan';
 import type { AddOutcome } from './execute';
@@ -182,6 +183,10 @@ function printOverlapNotes(plan: AddPlan): void {
   if (ids.length === 0) return;
   const { entries } = loadManifest(plan.opts.projectDir);
   for (const note of duplicateLoadsFor(entries, getAllTargets(), plan.targetName, ids)) {
+    console.log(`  ℹ  ${note}`);
+  }
+  const here = entries.filter(e => e.target === plan.targetName);
+  for (const note of commandOverlaps(plan.opts.projectDir, here, getAllTargets(), ids)) {
     console.log(`  ℹ  ${note}`);
   }
 }

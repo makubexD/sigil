@@ -160,6 +160,20 @@ the owner's other machine, which has the repos too; step 8 runs there.
 4. **Let the repos be used** for about two weeks after the update, then run the measure and compare it with the
    2026-11-20 run.
 
+Done on 2026-11-29 on that machine, items 1 to 3:
+
+- **The measuring window starts 2026-11-29; the measure is due 2026-12-13.** `sigil update` (0.10.0, catalog at
+  `3d8fe8b`, no `--force`) ran in the three repos and each now shows every artifact up to date or edited by the owner.
+  The Bun edits were skipped as drifted.
+- **One hand edit was not kept by the update** (#273): the five `py-allow-dev-tools` allow entries removed by hand were
+  put back, because a missing config fragment is restored without `--force`. They were removed again from git before the
+  commit. Until #273 is settled, check that file after every `sigil update` in that repo.
+- **The audit script has the four fixes of step 10 and the `rule:` count.** Its 78 test cases pass, a run over the real
+  repos takes 47 seconds, and a `--publish` report holds no real repo name. Compare with `--until 2026-11-29` for the
+  time before the update and `--since 2026-11-29` for the time after.
+- **Still open:** run the measure on or after 2026-12-13, compare it with the 2026-11-20 run, settle #225, #216 and #218,
+  record the results here and on #226, then delete `handoff-step8.md`.
+
 The three hand edits of #217, read on 2026-11-29, are all specific to their project, so none is folded back as it is:
 
 | Repo                  | Artifact                   | The edit                                                             |

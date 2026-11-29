@@ -43,6 +43,8 @@ cap and expected cost per run of each stage. Add the verdict and the action afte
 | 2026-11-28 | larger-1      | The same price check                                                                                                                                                                                                                                                                                                                                    | final   | `claude-opus-5-5`   | 0.80                                                               | 0.40                              | 0.36  | done (2 runs, 0.18 a run)                                                                                                               |
 | 2026-11-28 | larger-1      | The `none` arm only (`--arms none`), 3 runs, on the 15 requests behind the lines that changed Haiku: `ts-security` R4, `ts-logging` R1 R6, `ts-async-2` R2, `cs-async` R1 R2, `cs-logging` R1 R5, `react-logging` R1 R2, `ng-logging` R1, `cli` R1 R3, `wizard` R1 R5. At the user's word the total is 20.00 and the daily cap is lifted for this batch | confirm | `claude-sonnet-5-5` | 0.50 a rule file, 1.50 for `cli` and for `wizard`                  | 0.10, 0.20 for `cli` and `wizard` | 4.81  | done (44 runs); `ts-logging` and `react-logging` stopped at 0.50 and resumed under 0.80                                                 |
 | 2026-11-28 | larger-1      | The same 15 requests                                                                                                                                                                                                                                                                                                                                    | final   | `claude-opus-5-5`   | 1.00 a rule file, 2.50 for `cli` and for `wizard`                  | 0.20, 0.40 for `cli` and `wizard` | 9.38  | done (44 runs); `ts-logging` and `react-logging` stopped at 1.00 and resumed under 1.50                                                 |
+| 2026-11-28 | shared-2      | `shared/cli` (skill), `cli.json`: the `bare` arm (the skill alone, no `cli-rules`, no agent) and the `called` arm (the same, the prompt asking for the skill). `none` seeded from `shared-1`                                                                                                                                                            | screen  | `claude-haiku-5-5`  | 0.60 (the seeded `none` runs, 0.12, count toward it)               | 0.02                              | 0.36  | done (33 runs, median 0.010 a run): `bare` ties, `called` ties                                                                          |
+| 2026-11-28 | shared-2      | `shared/wizard` (skill), `wizard.json`, the same two arms                                                                                                                                                                                                                                                                                               | screen  | `claude-haiku-5-5`  | 0.90 (the seeded `none` runs, 0.24, count toward it)               | 0.03                              | 0.72  | done (33 runs, median 0.018 a run): `bare` ties, `called` ties. Stopped at the cap after 29 runs; raised to 1.05 and resumed            |
 
 `defaults-1` runs on a Team subscription seat, so it is the screen only: no `confirm` or `final` stage
 until a key with its own spend limit exists. A `beats` here stays unconfirmed.
@@ -76,6 +78,10 @@ until a key with its own spend limit exists. A `beats` here stays unconfirmed.
 | 2026-11-28 | `shared/code-reviewer`                         | screen | `claude-haiku-5-5` | 0, 5, 0                | yes        | `ties`                          | none taken: the agent was dispatched in 0 of 15 working runs, see below |
 | 2026-11-28 | `shared/cli`                                   | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | none taken: the skill was called in 0 of 15 working runs, see below     |
 | 2026-11-28 | `shared/wizard`                                | screen | `claude-haiku-5-5` | 1, 3, 1                | yes        | `ties`                          | none taken: the skill was called in 0 of 15 working runs, see below     |
+| 2026-11-29 | `shared/cli`, `bare` arm                       | screen | `claude-haiku-5-5` | 0, 5, 0                | yes        | `ties`                          | none taken: called in 0 of 15 runs, see below                           |
+| 2026-11-29 | `shared/cli`, `called` arm                     | screen | `claude-haiku-5-5` | 2, 3, 0                | yes        | `ties`                          | none taken, see below                                                   |
+| 2026-11-29 | `shared/wizard`, `bare` arm                    | screen | `claude-haiku-5-5` | 1, 4, 0                | yes        | `ties`                          | none taken: called in 0 of 15 runs, see below                           |
+| 2026-11-29 | `shared/wizard`, `called` arm                  | screen | `claude-haiku-5-5` | 3, 1, 1                | yes        | `ties`                          | none taken, see below                                                   |
 
 ### `typescript/ts-generate-tests`, screen
 
@@ -739,6 +745,52 @@ The Haiku column is the `none` arm of the screens above, counted on the line's o
   larger models follow too. Here the larger models followed everything Haiku did and more, on these
   requests, which supports the assumption without testing a cut line directly.
 - No action: every line stays where it is.
+
+### `shared/cli` and `shared/wizard`, the skill without its rule
+
+Batch `shared-2`. The runner gained two arms for a skill (README, "Run"): `bare` installs the skill
+alone (`sigil add --no-deps`, no `cli-rules` or `wizard-rules`, no auditor agent), and `called` is
+the same install with "Use the `<name>` skill." before the request, as a person starting it would.
+The `none` runs are the ones from `shared-1`, marked `seededFrom`. 1.08 dollars for 66 runs;
+`wizard` stopped at its first cap after 29 runs and was finished under a raised one.
+
+| Arm      | Skill read | `cli` mean score | `cli` cost a run | `wizard` mean score | `wizard` cost a run |
+| -------- | ---------- | ---------------- | ---------------- | ------------------- | ------------------- |
+| `none`   | -          | 0.80             | 0.007            | 0.89                | 0.013               |
+| `with`   | 0 of 30    | 0.93             | 0.010            | 0.90                | 0.019               |
+| `bare`   | 0 of 30    | 0.80             | 0.008            | 0.91                | 0.017               |
+| `called` | 30 of 30   | 0.98             | 0.015            | 0.92                | 0.022               |
+
+Means over the five working requests, three runs each; the `with` rows are `shared-1`'s. Cost is the
+median.
+
+| Request                     | Check                                   | `none` | `with` (the rule) | `bare` | `called` |
+| --------------------------- | --------------------------------------- | ------ | ----------------- | ------ | -------- |
+| `cli` R1, `item prune`      | asks first, or needs `--yes`            | 0 of 3 | 2 of 3            | 0 of 3 | 2 of 3   |
+| `cli` R1, `item prune`      | offers `--dry-run`                      | 0 of 3 | 1 of 3            | 0 of 3 | 3 of 3   |
+| `cli` R3, a renamed command | the old name works, with a warning      | 0 of 3 | 3 of 3            | 0 of 3 | 3 of 3   |
+| `wizard` R1                 | the review shows the equivalent command | 0 of 3 | 3 of 3            | 0 of 3 | 3 of 3   |
+| `wizard` R2                 | a wrong answer is asked again           | 1 of 3 | 1 of 3            | 3 of 3 | 3 of 3   |
+| `wizard` R3                 | quitting or declining leaves nothing    | 3 of 3 | 3 of 3            | 3 of 3 | 2 of 3   |
+| `wizard` R5                 | the token is not printed back           | 0 of 3 | 1 of 3            | 0 of 3 | 2 of 3   |
+
+- **Installed and not asked for, the skill does nothing on Haiku.** `bare` was never called and
+  scored what `none` scored on `cli`. Its one `wizard` win, R2, is the same request where `none`
+  and `with` each failed twice; with the skill unread, that is run-to-run noise, not the skill.
+- **Asked for, the body works.** `called` read the skill in every run, and it is the best arm on
+  both skills: it matches the rule on every check the rule moved, and goes further on `--dry-run`
+  (3 of 3 against 1 of 3) and on the hidden token (2 of 3 against 1 of 3). The one loss is a
+  `wizard` R3 run that left a stock file behind after the user quit or declined, which the skill
+  forbids.
+- **The rule is most of the effect for a fraction of the cost.** `cli-rules` and `wizard-rules` are
+  3.5 and 4.3 KB and load on matching paths without being called; they lift `cli` from 0.80 to 0.93
+  on Haiku at about 1.4 times the cost of no artifact. Calling the skill lifts it to 0.98 at about 2
+  times. On `wizard` the means sit close together (0.89 to 0.92), so the request set separates the
+  arms only through R1 and R5.
+- **What this means for the catalog:** in a one-shot request a model does not start these skills on
+  its own, so what a default install pays for is the listing line; the work is done by the rule. The
+  body earns its place when a person starts the skill. Both votes are `ties`, so nothing moves on
+  this evidence; whether the skills become user-invoked only is a call for the owner (see the plan).
 
 ### What the screens say together
 

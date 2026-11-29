@@ -38,7 +38,7 @@ fail with `EPERM` on the Windows machine it ran on; CI passes them.
 ### Step 6 so far
 
 Screens on `claude-haiku-5-5`. Up to 2026-11-27 on the owner's work seat (5 dollars in all, 669 paid runs, 4.85
-dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in all, 16.63 spent). The ledger is
+dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in all, 17.71 spent). The ledger is
 [`test/evals/baseline/results.md`](../test/evals/baseline/results.md).
 
 - **Screened:** `ts-generate-tests`, `ts-code-reviewer`, `shared/cli`, `shared/wizard`, `shared/code-reviewer`, and the
@@ -46,6 +46,12 @@ dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in al
 - **The skills and agents:** Haiku called the artifact in 3 of 75 working runs over the five screens, so they measure
   the model alone, or the model plus the path-scoped rule a skill installs. `cli` and `wizard` won requests only through
   `shared/cli-rules` and `shared/wizard-rules`. No action taken.
+- **The `cli` and `wizard` bodies** (batch `shared-2`, two new arms): installed alone and not asked for, neither skill
+  was called (0 of 30) and neither changed anything. Asked for by name, each was read in every run and was the best arm:
+  `cli` 0.98 against 0.93 for its rule and 0.80 for nothing, at about 1.5 times the rule's cost a run. The rule carries
+  most of the effect without being called; the body earns its place when a person starts the skill. Both votes tie.
+  Open decision for the owner: whether `cli` and `wizard` become user-invoked only (`disableModelInvocation`, as
+  `release` and `feature` are), so the default listing stops paying for a skill the model does not start.
 - **The fifteen rules** were cut to the lines the screens support (#240, #246, #248, #249, #256, #261), and every cut was
   run again on the requests behind its kept lines. Rule text with one source file open is now typescript 10.1 KB, csharp
   11.4 KB, react 11.1 KB, python 8.4 KB, angular 14.1 KB.
@@ -75,7 +81,7 @@ dollars); from 2026-11-28 on the owner's personal subscription (20 dollars in al
 
 Items 1 to 4 of the earlier list (the React rerun, the Angular screens and cut, the `cli`, `wizard` and
 `shared/code-reviewer` screens) ran on 2026-11-28 on the owner's personal subscription, for 1.88 dollars; the kept lines
-on the larger models followed the same day, for 14.75.
+on the larger models followed the same day, for 14.75, and the `cli` and `wizard` skill arms on 2026-11-29, for 1.08.
 
 Set up once on a new machine:
 
@@ -95,22 +101,21 @@ node run.mjs --sigil <checkout> --requests requests/<set>.json --stage screen \
 
 A stopped screen resumes from its `--out` file and pays for no run twice. On Haiku a rule screen costs 0.20 to 0.35
 dollars (36 runs), a `cli` screen 0.31 and a `wizard` screen 0.53. A run costs about 0.10 on Sonnet and 0.21 on Opus.
-`--arms none` runs the no-artifact arm alone. The rest of the protocol is in
+`--arms none` runs the no-artifact arm alone; `--arms none,bare,called` runs a skill without its rules, unasked and
+asked for. The rest of the protocol is in
 [`test/evals/baseline/README.md`](../test/evals/baseline/README.md).
 
 What is left, in order:
 
 | #   | Work                                                                                  | Ready to run            | Haiku cost, about |
 | --- | ------------------------------------------------------------------------------------- | ----------------------- | ----------------- |
-| 1   | A skill arm without its rule, so a `cli` or `wizard` screen measures the skill body   | no: harness change      | none to build     |
-| 2   | A `code-reviewer` set Haiku does not ace: subtler defects, and a grade on false finds | no: requests needed     | 0.20              |
-| 3   | The lines each cut kept untested (listed per cut in the ledger)                       | no: requests needed     | 0.05 a line       |
-| 4   | The conventions, documentation and code-quality rules; the other skills and agents    | no: request sets needed | 0.30 an artifact  |
-| 5   | Step 8                                                                                | in two weeks            | none              |
+| 1   | A `code-reviewer` set Haiku does not ace: subtler defects, and a grade on false finds | no: requests needed     | 0.20              |
+| 2   | The lines each cut kept untested (listed per cut in the ledger)                       | no: requests needed     | 0.05 a line       |
+| 3   | The conventions, documentation and code-quality rules; the other skills and agents    | no: request sets needed | 0.30 an artifact  |
+| 4   | Step 8                                                                                | in two weeks            | none              |
 
-- **Item 1:** Haiku called `cli` and `wizard` in none of 30 runs, and their wins came from the rule each installs. A
-  third arm (the skill with its `uses:` rules left out), or a prompt that starts the skill, would show what the 60 and
-  74 KB bodies add when they are read.
+- **The other skills** can be screened with `--arms none,with,bare,called`, so a skill the model does not start is
+  still measured on its body.
 - **A rule cut follows a screen, as before:** a line every no-rule run followed is cut, a line that changed behaviour or
   that no request tested stays, and the cut is run again. Each cut edits the rule, `scripts/rule-load-baseline.json`, the
   output snapshot, `docs/reference/artifacts.md`, the changelog and the ledger; #261 is the latest example.

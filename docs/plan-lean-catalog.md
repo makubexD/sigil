@@ -139,9 +139,6 @@ What is left, in order:
   no longer gives an application library advice (#211), and `sigil add` and `sigil status` note a skill that duplicates
   an existing command (#212). The real repos get these only when their sigil install is updated, so update them before
   the step 8 measure.
-- **Open decisions, each with a status comment on its issue:** the 300-byte agent description budget (#224), whether to
-  screen the rest of the first batch or let field data judge it (#225), and a per-skill call on the implementation
-  skills (#216).
 
 ### Resuming step 8 on the machine that has `sigil-audit`
 
@@ -168,8 +165,19 @@ The three hand edits of #217, read on 2026-11-29, are all specific to their proj
 | SyncSettings          | `ts-add-package`, `ts-npm` | Every npm command replaced by Bun's; the lockfile is `bun.lock`      |
 | MakuVisaApptScheduler | `py-allow-dev-tools`       | Its five allow entries removed: the project already allows `Bash(*)` |
 
-One general gap shows through the first: `ts-add-package` and `ts-npm` name only npm, so a project on Bun, pnpm or Yarn
-has to edit them by hand. Not changed yet.
+One general gap showed through the first: `ts-add-package` and `ts-npm` named only npm. They, and the Angular and React
+siblings, now follow the repo's lockfile. A probe decided it: in a Bun project `claude-haiku-5-5` tried a real
+`npm install` in 4 of 9 runs with the old text and 0 of 9 with the new (ledger, "`ts-add-package` in a Bun project").
+The edits in the two repos stay as they are: `sigil update` keeps a file the owner edited.
+
+Decided on 2026-11-29, with the reasons on each issue:
+
+- **The installs are updated on the other machine, not from the lab machine.** The lab machine's copies were 276, 23
+  and 1,352 commits behind their remotes, which the other machine pushes to daily.
+- **#224 is closed:** the 300-byte agent description budget is dropped. It saves at most about 1.1 KB a language and
+  risks dispatch.
+- **#225 waits for step 8:** every lab screen so far tied, so field data judges the unscreened skills and agents first.
+- **#216 waits for step 8** too: the per-skill call needs the field counts after the update.
 
 Changed while doing the work:
 

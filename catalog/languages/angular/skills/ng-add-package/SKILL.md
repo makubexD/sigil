@@ -35,6 +35,10 @@ Parse `<package>`, optional `[version]`, and `--dev`. Read `package.json` and no
 - Whether `<package>` (or an equivalent) is **already referenced** — if so, report and stop (don't duplicate).
 - Whether the project is an application or a publishable library (affects `dependencies` vs `peerDependencies`).
 
+**Package manager.** The `npm` commands below are npm's. Use the tool the repo's lockfile names instead: `bun.lock` →
+`bun`, `pnpm-lock.yaml` → `pnpm`, `yarn.lock` → `yarn`. That means its own add, remove, audit and frozen-lockfile
+install, and its lockfile in the diff check. Never run `npm install` in such a repo: it writes a second lockfile.
+
 ## Step 2 — Vet the package
 
 Gather evidence and decide whether to proceed:

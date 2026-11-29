@@ -36,7 +36,7 @@ Parse `{sigil:arguments}`:
 ## Step 1 — Discover repo layout
 
 Locate `package.json`, determine the package manager from the lock file present (`package-lock.json`
-→ npm; `pnpm-lock.yaml` → pnpm; `yarn.lock` → yarn), identify whether this is a monorepo workspace
+→ npm; `pnpm-lock.yaml` → pnpm; `yarn.lock` → yarn; `bun.lock` → bun), identify whether this is a monorepo workspace
 (look for `workspaces:` in the root `package.json`) and, if so, which package the addition targets.
 Check whether the package is already declared (`grep -n "<package-name>" package.json`) — if found,
 report the existing range and ask whether to update instead of add.

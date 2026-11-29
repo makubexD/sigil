@@ -43,6 +43,10 @@ Locate the project root and target `package.json` (ask which workspace member, i
 Check whether the package is already referenced (`grep -r "\"<package-id>\"" . --include="package.json"`);
 if found, report the current version and ask whether to **update** instead of add.
 
+**Package manager.** The commands below are npm's. Use the tool the repo's lockfile names instead: `bun.lock` → `bun`,
+`pnpm-lock.yaml` → `pnpm`, `yarn.lock` → `yarn`. That means its own add, remove, audit and frozen-lockfile install,
+and its lockfile in the diff check. Never run `npm install` in such a repo: it writes a second lockfile.
+
 ## Step 2 — Vet the package
 
 ```bash

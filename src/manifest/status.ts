@@ -34,6 +34,11 @@ export interface ComputeStatusExtras {
    */
   canMove?: ((entry: ManifestEntry, file: string) => boolean) | undefined;
   /**
+   * Whether `update` would put a fragment removed from `file` back: the catalog still has an op for
+   * that destination and the target takes it. Without it every removed fragment is restorable.
+   */
+  canRestore?: ((entry: ManifestEntry, file: string) => boolean) | undefined;
+  /**
    * Whether `sigil update` would rewrite an entry (`staleEntries` in src/freshness.ts). The only
    * source of `outdated` besides a moved config file: a template revision alone is not, since
    * `update` writes nothing when the render is unchanged. Without it nothing is outdated.
@@ -71,7 +76,7 @@ function checkEntryFiles(
   };
   if (isConfigKind(entry.kind) && entry.configFiles && entry.configFiles.length > 0) {
     const destinations = extras.retiredFor?.(entry.target) ?? [];
-    checkConfigFiles(entry, projectDir, { destinations, canMove: extras.canMove }, found);
+    checkConfigFiles(entry, projectDir, { ...extras, destinations }, found);
   } else {
     checkWholeFiles(entry, projectDir, found.driftedFiles, found.missingFiles);
   }
@@ -91,7 +96,8 @@ function statusForEntry(
   return {
     ...result,
     ...(retiredFiles.length > 0 && { retiredFiles }),
-    ...(restorableFiles.length > 0 && { restorableFiles }),
+    // `update` skips an entry the catalog dropped, so nothing of it comes back.
+    ...(restorableFiles.length > 0 && result.status !== 'orphaned' && { restorableFiles }),
   };
 }
 

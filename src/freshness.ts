@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { checkConfigEntry } from './freshness-config';
+import { checkConfigEntry, type ConfigEntryCheck } from './freshness-config';
 import { isConfigKind } from './kinds';
 import { sha256 } from './manifest';
 import { computeClosure } from './select/closure';
@@ -70,7 +70,7 @@ function wholeFileChanged(entry: ManifestEntry, fresh: Record<string, string>): 
   return changed || entry.files.some(f => !(f.path in fresh));
 }
 
-type EntryCheck = { stale: boolean; unmovable: string[] } | { error: string };
+type EntryCheck = ConfigEntryCheck | { error: string };
 
 /**
  * Whether `update` would rewrite `entry` from the catalog, and which of its retired config files
@@ -88,7 +88,8 @@ async function checkEntry(
     if (isConfigKind(entry.kind) && (entry.configFiles?.length ?? 0) > 0) {
       return await checkConfigEntry(entry, ctx, retired);
     }
-    return { stale: wholeFileChanged(entry, await renderFresh(entry.id, ctx)), unmovable: [] };
+    const stale = wholeFileChanged(entry, await renderFresh(entry.id, ctx));
+    return { stale, unmovable: [], unrestorable: [] };
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) };
   }
@@ -122,21 +123,26 @@ export interface Freshness {
   readonly failed: ReadonlyMap<string, string>;
   /** Config entries' retired files the catalog no longer replaces. */
   readonly unmovable: ReadonlyMap<string, readonly string[]>;
+  /** Config entries' files `update` writes nothing to; a fragment removed there stays out. */
+  readonly unrestorable: ReadonlyMap<string, readonly string[]>;
   /** Dependencies `update` would install, keyed by the installed artifact that uses them. */
   readonly newDependencies: ReadonlyMap<string, readonly string[]>;
 }
 
 /**
- * The `computeStatus` hooks a scan answers: whether `update` would rewrite an entry, and whether it
- * can move the entry's record out of a retired file.
+ * The `computeStatus` hooks a scan answers: whether `update` would rewrite an entry, whether it
+ * can move the entry's record out of a retired file, and whether it would put a removed fragment
+ * back in a file.
  */
 export function statusHooks(fresh: Freshness): {
   isStale: (entry: ManifestEntry) => boolean;
   canMove: (entry: ManifestEntry, file: string) => boolean;
+  canRestore: (entry: ManifestEntry, file: string) => boolean;
 } {
   return {
     isStale: entry => fresh.stale.has(entryKey(entry)),
     canMove: (entry, file) => !fresh.unmovable.get(entryKey(entry))?.includes(file),
+    canRestore: (entry, file) => !fresh.unrestorable.get(entryKey(entry))?.includes(file),
   };
 }
 
@@ -144,6 +150,7 @@ interface ScanFound {
   stale: Set<string>;
   failed: Map<string, string>;
   unmovable: Map<string, readonly string[]>;
+  unrestorable: Map<string, readonly string[]>;
   newDependencies: Map<string, readonly string[]>;
 }
 
@@ -167,6 +174,7 @@ async function scanEntries(
     else {
       if (r.stale) found.stale.add(key);
       if (r.unmovable.length > 0) found.unmovable.set(key, r.unmovable);
+      if (r.unrestorable.length > 0) found.unrestorable.set(key, r.unrestorable);
     }
   }
 }
@@ -217,6 +225,7 @@ export async function staleEntries(manifest: Manifest, scan: StaleScan): Promise
     stale: new Set<string>(),
     failed: new Map<string, string>(),
     unmovable: new Map<string, readonly string[]>(),
+    unrestorable: new Map<string, readonly string[]>(),
     newDependencies: new Map<string, readonly string[]>(),
   };
   for (const name of new Set(manifest.entries.map(e => e.target))) {

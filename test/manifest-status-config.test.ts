@@ -67,9 +67,11 @@ function configEntry(
   } as unknown as ManifestEntry;
 }
 
-/** `restorableFiles` is not on `StatusResult` yet; read it through a cast. */
-const restorableOf = (result: unknown): string[] | undefined =>
-  (result as { restorableFiles?: string[] }).restorableFiles;
+const restorableOf = (result: { restorableFiles?: string[] }): string[] | undefined =>
+  result.restorableFiles;
+
+const MCP_FRAGMENT = { mcpServers: { probe: SERVER } };
+const MCP_RECORD = ['.mcp.json', MCP_FRAGMENT, { mcpServers: 'object-spread' }] as const;
 
 const SETTINGS_FRAGMENT = { permissions: { allow: ['Bash(npm test)'] } };
 const HOOK_FRAGMENT = {
@@ -129,6 +131,35 @@ describe('computeStatus restorableFiles', () => {
       const result = statusOf(entry, dir);
       assert.equal(result.status, 'drifted', result.reason);
       assert.equal(restorableOf(result), undefined);
+    });
+  });
+
+  it('should leave restorableFiles absent when the config file itself is gone', async () => {
+    await withTempDirAsync(async dir => {
+      const result = statusOf(configEntry('mcp', [MCP_RECORD]), dir);
+      assert.deepEqual(result.missingFiles, ['.mcp.json']);
+      assert.equal(restorableOf(result), undefined);
+    });
+  });
+
+  it('should leave restorableFiles absent when update cannot restore the file', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.mcp.json'), { mcpServers: {} });
+      const entry = configEntry('mcp', [MCP_RECORD]);
+      const [result] = computeStatus(manifestOf(entry), dir, new Set([entry.id]), {
+        canRestore: () => false,
+      });
+      assert.equal(result!.status, 'drifted', result!.reason);
+      assert.equal(restorableOf(result!), undefined);
+    });
+  });
+
+  it('should leave restorableFiles absent for an entry the catalog dropped', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.mcp.json'), { mcpServers: {} });
+      const [result] = computeStatus(manifestOf(configEntry('mcp', [MCP_RECORD])), dir, new Set());
+      assert.equal(result!.status, 'orphaned', result!.reason);
+      assert.equal(restorableOf(result!), undefined);
     });
   });
 

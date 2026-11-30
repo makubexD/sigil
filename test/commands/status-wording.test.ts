@@ -59,7 +59,7 @@ const SERVER = { command: 'npx', args: ['-y', 'probe-mcp'] };
 const MCP_STRATEGY = { mcpServers: 'object-spread' };
 const REMOVED_ID = 'shared/context-mode';
 
-/** An mcp entry (a real catalog id) with one record per file; `restorableFiles` is passed by cast. */
+/** An mcp entry (a real catalog id) with one record per file. */
 function mcpEntry(files: readonly string[]): ManifestEntry {
   const fragment = { mcpServers: { probe: SERVER } };
   return {
@@ -85,6 +85,8 @@ function writeJson(dir: string, relative: string, value: unknown): void {
 
 /** The server key gone from the file, or its value changed. */
 const GONE = { mcpServers: {} };
+/** A file the catalog writes no mcp fragment to, so `update` restores nothing there. */
+const NO_OP_FILE = '.mcp-other.json';
 const CHANGED = { mcpServers: { probe: { command: 'other', args: SERVER.args } } };
 
 /** Runs `sigil status` over the entries `build` writes into a temp project; returns its output. */
@@ -129,7 +131,7 @@ describe('sigil status removed config fragment', () => {
 
   it('should give one next step that puts the fragment back and names the way to keep it out', async () => {
     const out = await statusOver(false, removedOnly);
-    const step = `sigil update puts ${REMOVED_ID} back in .mcp.json. To keep it out: sigil uninstall ${REMOVED_ID} --target claude`;
+    const step = `sigil update --target claude puts ${REMOVED_ID} back in .mcp.json. To keep it out: sigil uninstall ${REMOVED_ID} --target claude`;
     assert.equal(out.split(step).length - 1, 1, out);
   });
 
@@ -146,18 +148,37 @@ describe('sigil status removed config fragment', () => {
   it('should call an entry edited when one file lost its fragment and another changed', async () => {
     const out = await statusOver(false, dir => {
       writeJson(dir, '.mcp.json', GONE);
-      writeJson(dir, '.mcp-other.json', CHANGED);
-      return [mcpEntry(['.mcp.json', '.mcp-other.json'])];
+      writeJson(dir, NO_OP_FILE, CHANGED);
+      return [mcpEntry(['.mcp.json', NO_OP_FILE])];
     });
     assert.match(out, /shared\/context-mode {2}\[edited by you\]/);
-    assert.match(out, /sigil update puts shared\/context-mode back in \.mcp\.json/);
+    assert.match(out, /sigil update --target claude puts shared\/context-mode back in \.mcp\.json/);
     assert.match(out, /Files you edited are kept/);
   });
 
   it('should keep status drifted and add restorableFiles in --json', async () => {
     const out = await statusOver(true, removedOnly);
     assert.match(out, /"status": "drifted"/);
-    assert.match(out, /"restorableFiles"/);
+    assert.match(out, /"restorableFiles": \[\s*"\.mcp\.json"\s*\]/);
+  });
+
+  it('should not promise a put-back where the catalog has no fragment for the file', async () => {
+    const out = await statusOver(false, dir => {
+      writeJson(dir, NO_OP_FILE, GONE);
+      return [mcpEntry([NO_OP_FILE])];
+    });
+    assert.match(out, /shared\/context-mode {2}\[edited by you\]/);
+    assert.doesNotMatch(out, /puts shared\/context-mode back/);
+  });
+
+  it('should not promise a put-back for an entry the catalog dropped', async () => {
+    const out = await statusOver(false, dir => {
+      writeJson(dir, '.mcp.json', GONE);
+      return [{ ...mcpEntry(['.mcp.json']), id: 'gone/old-mcp' }];
+    });
+    assert.match(out, /gone\/old-mcp {2}\[no longer in the catalog\]/);
+    assert.doesNotMatch(out, /puts gone\/old-mcp back/);
+    assert.doesNotMatch(out, /"restorableFiles"/);
   });
 
   it('should give the same next steps without a restorable entry', () => {

@@ -50,7 +50,7 @@ function putBackSteps(statuses: readonly StatusResult[]): string[] {
   return statuses.flatMap(({ entry, restorableFiles }) =>
     (restorableFiles ?? []).map(
       file =>
-        `sigil update puts ${entry.id} back in ${file}. To keep it out: sigil uninstall ${entry.id} --target ${entry.target}`,
+        `sigil update --target ${entry.target} puts ${entry.id} back in ${file}. To keep it out: sigil uninstall ${entry.id} --target ${entry.target}`,
     ),
   );
 }

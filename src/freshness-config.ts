@@ -56,25 +56,49 @@ export function changedCatalogOp(
   return same(fresh) === same(cf) ? undefined : fresh;
 }
 
-/** Whether a config entry's recorded fragments changed, and which retired files have no replacement. */
+/** What the catalog says about one installed config entry; see {@link checkConfigEntry}. */
+export interface ConfigEntryCheck {
+  stale: boolean;
+  /** Retired files the catalog no longer replaces. */
+  unmovable: string[];
+  /** Recorded files `update` writes nothing to, so it cannot put a removed fragment back. */
+  unrestorable: string[];
+}
+
+/**
+ * Whether a config entry's recorded fragments changed, which retired files have no replacement, and
+ * which files `update` skips: all of them when a value is missing or the target refuses the
+ * artifact, else those the catalog has no op for.
+ */
 export async function checkConfigEntry(
   entry: ManifestEntry,
   ctx: ConfigFreshCtx,
   retired: readonly RetiredConfigDestination[],
-): Promise<{ stale: boolean; unmovable: string[] }> {
+): Promise<ConfigEntryCheck> {
   const artifact = ctx.resolved.byId.get(entry.id);
+  const configFiles = entry.configFiles ?? [];
   // The per-scope catch below would swallow the missing-value error and hide the entry as fresh.
   if (artifact !== undefined && missingVars(artifact, usableVars(entry.vars)).length > 0) {
-    return { stale: true, unmovable: [] };
+    return { stale: true, unmovable: [], unrestorable: configFiles.map(cf => cf.file) };
   }
   const ops = await catalogConfigOps(entry.id, ctx, ctx.projectDir, usableVars(entry.vars));
-  const configFiles = entry.configFiles ?? [];
-  const stale = configFiles.some(cf => changedCatalogOp(cf, ops) !== undefined);
-  const unmovable = configFiles
-    .filter(cf => {
-      const move = retired.find(r => sameFile(cf, r.from));
-      return move !== undefined && !ops.some(op => sameFile(op, move.to));
-    })
+  const refused = Boolean(artifact && ctx.target.configSkipReason?.(artifact));
+  const unrestorable = configFiles
+    .filter(cf => refused || !ops.some(op => sameDestination(cf, op)))
     .map(cf => cf.file);
-  return { stale, unmovable };
+  const stale = configFiles.some(cf => changedCatalogOp(cf, ops) !== undefined);
+  return { stale, unmovable: unmovableFiles(configFiles, ops, retired), unrestorable };
+}
+
+/** The recorded files at a retired destination whose replacement the catalog has no op for. */
+function unmovableFiles(
+  configFiles: readonly ManifestConfigMerge[],
+  ops: readonly ConfigMergeOp[],
+  retired: readonly RetiredConfigDestination[],
+): string[] {
+  const stuck = (cf: ManifestConfigMerge): boolean => {
+    const move = retired.find(r => sameFile(cf, r.from));
+    return move !== undefined && !ops.some(op => sameFile(op, move.to));
+  };
+  return configFiles.filter(stuck).map(cf => cf.file);
 }

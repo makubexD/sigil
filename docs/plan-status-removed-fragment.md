@@ -64,7 +64,11 @@ Files: `src/manifest/status-config-check.ts`, `src/manifest/status.ts`, `src/man
   - `statusNextSteps` adds, for each entry with `restorableFiles` and for each such file, the line
     `sigil update puts <id> back in <file>. To keep it out: sigil uninstall <id> --target <target>`;
   - the `Files you edited are kept…` line is added only when some `drifted` entry is not "removed".
-- `--json` prints the new field through the existing serialization; no machine name changes.
+- `--json` prints the new field: `src/commands/status-json.ts` lists its row fields one by one, so it gets one line
+  next to `retiredFiles`. No machine name changes.
+- `src/commands/status.ts` is at the 200-line lint limit, so the next-step functions move to a new
+  `src/commands/status-steps.ts`; `status.ts` re-exports `statusNextSteps`. (Both added on 2026-11-29, found while
+  running the step.)
 - No change to `update`, `classifyConfigDrift` or the `driftLabel` text.
 
 Callers outside these files that read `StatusResult` (`src/wizard/`, `src/install-state.ts`,

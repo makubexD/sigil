@@ -234,6 +234,23 @@ re-apply, so there's no overwrite risk to gate behind a flag the way there is fo
 leaf assignment; restoring one appends a fresh copy alongside whatever the user has, rather than
 refusing. (Rule from audit finding F14: a reinstall once undid a hook fix and the old boolean drift check could not tell a vanished fragment from an edited one — see [`docs/decisions/catalog-usage-audit-2026-08-21.md`](../decisions/catalog-usage-audit-2026-08-21.md).)
 
+A fragment you took out on purpose looks the same on disk as one an outside rewrite lost, so
+`sigil update` puts it back either way. To keep it out, uninstall the artifact:
+`sigil uninstall <id> --target <target>` drops the record and leaves the file as you have it.
+
+`sigil status` says so. An entry whose only problem is a `missing` fragment in a file that exists
+shows as `[removed from its config file]`, is counted as `N removed from a config file`, and gets
+one next step per file:
+
+```
+sigil update puts <id> back in <file>. To keep it out: sigil uninstall <id> --target <target>
+```
+
+It is never worded as an edit that is kept. An entry that also has a `modified` file stays
+`[edited by you]` and gets both next steps. In `--json` the status is still `drifted`; the files
+`update` would put a fragment back in are listed in `restorableFiles`, which is absent when there
+are none.
+
 What `update` writes always comes from the bundled catalog, never from the manifest.
 `.sigil/manifest.json` is committed and anyone can edit it, so its record only says which
 fragment is installed where. A restore writes the catalog's current op for that file and root.

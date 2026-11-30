@@ -104,6 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sigil release` now dates the changelog entry in your own time zone. It used UTC, so an evening release west of Greenwich got
   tomorrow's date.
 - `npm run build` keeps `dist-cli/cli.js` executable, so a linked `sigil` no longer fails with Permission denied after a rebuild.
+- `sigil status` no longer calls a config fragment you removed "edited by you" or says it is kept (#273). `sigil update` puts
+  such a fragment back, so `status` now shows `[removed from its config file]` and names the way to keep it out:
+  `sigil uninstall <id> --target <target>`. `--json` lists those files in `restorableFiles`.
 
 ## [0.10.0] - 2026-11-05
 

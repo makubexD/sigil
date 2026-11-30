@@ -36,7 +36,9 @@ Moved from the root `CLAUDE.md`, which keeps a one-line hard rule for each; this
   non-destructive to re-apply (union dedupes, append only concatenates). `object-spread` leaf assignment can
   overwrite a user's edit, which is why `modified` still requires `--force`. Restore writes the catalog op via
   `updateFromCatalog` (`src/commands/update-config.ts`), never the manifest copy; a destination with no catalog op
-  is skipped. `detectConfigDrift` stays the boolean wrapper (`!== 'intact'`). (see F14,
+  is skipped. `detectConfigDrift` stays the boolean wrapper (`!== 'intact'`). `status` reports a `missing` fragment in
+  an existing file in `StatusResult.restorableFiles` and never words it as an edit that is kept, but only where `update` would write (`canRestore` from `statusHooks`): `update` puts it
+  back, and `sigil uninstall <id>` is the way to keep it out (#273). (see F14,
   `docs/decisions/catalog-usage-audit-2026-08-21.md`)
 - **A config fragment sigil already installed is replaced, never merged again** (`replaceMerge` in
   `src/config-merge/replace.ts`: reverse the recorded fragment, then apply the new one). `add` and `update` both use

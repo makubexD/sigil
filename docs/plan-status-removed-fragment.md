@@ -44,7 +44,7 @@ reason given, not for a setup error.
 | `sigil status --json`, the removed-fragment entry                                              | `status` is `drifted`, `restorableFiles` is present                                                                  |
 | `statusNextSteps` with no restorable entry                                                     | Output as before this plan                                                                                           |
 
-Test: `npm run build && node --test test-compiled/test/commands/status-wording.test.js test-compiled/test/manifest-status-config.test.js`
+Test: `npm run build && npm run build:test && node --test test-compiled/commands/status-wording.test.js test-compiled/manifest-status-config.test.js`
 (the new cases fail, the old ones pass).
 
 ## Step 2: report the files `update` puts back, and word them `[worker:medium]`
@@ -64,13 +64,17 @@ Files: `src/manifest/status-config-check.ts`, `src/manifest/status.ts`, `src/man
   - `statusNextSteps` adds, for each entry with `restorableFiles` and for each such file, the line
     `sigil update puts <id> back in <file>. To keep it out: sigil uninstall <id> --target <target>`;
   - the `Files you edited are kept…` line is added only when some `drifted` entry is not "removed".
-- `--json` prints the new field through the existing serialization; no machine name changes.
+- `--json` prints the new field: `src/commands/status-json.ts` lists its row fields one by one, so it gets one line
+  next to `retiredFiles`. No machine name changes.
+- `src/commands/status.ts` is at the 200-line lint limit, so the next-step functions move to a new
+  `src/commands/status-steps.ts`; `status.ts` re-exports `statusNextSteps`. (Both added on 2026-11-29, found while
+  running the step.)
 - No change to `update`, `classifyConfigDrift` or the `driftLabel` text.
 
 Callers outside these files that read `StatusResult` (`src/wizard/`, `src/install-state.ts`,
 `src/commands/restore-missing.ts`) must keep compiling unchanged; stop if one needs an edit.
 
-Test: `npm run build && node --test test-compiled/test/commands/status-wording.test.js test-compiled/test/manifest-status-config.test.js`
+Test: `npm run build && npm run build:test && node --test test-compiled/commands/status-wording.test.js test-compiled/manifest-status-config.test.js`
 (all pass), then `npm run lint`.
 
 ## Step 3: docs and the rule line `[inline: user-facing copy]`
@@ -86,6 +90,16 @@ Files: `docs/reference/config-kinds.md`, `.claude/rules/repo-config-merge.md`, `
   record it on #273 as a follow-up, do not widen this plan.
 
 Test: `npm run format:check && npm run check-doc-comments`.
+
+## Review round (2026-11-29)
+
+The finish review found the put-back line printed where `update` restores nothing. Fixed on the branch:
+
+- The line is `sigil update --target <target> puts <id> back in <file>. To keep it out: …`, since a plain `update` acts
+  on one target only. This replaces the wording in steps 1 and 2.
+- `restorableFiles` leaves out a file `update` skips (no catalog op for it, the target refuses the artifact, an install
+  variable has no value) and is never set on an `orphaned` entry. `statusHooks` gives `computeStatus` a `canRestore`
+  hook next to `canMove`; the scan fills it in `src/freshness-config.ts`.
 
 ## Finish
 

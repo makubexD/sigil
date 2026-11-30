@@ -78,15 +78,19 @@ function readRecorded(cf: ManifestConfigMerge, projectDir: string): RecordedRead
 function checkOneConfigFile(
   cf: ManifestConfigMerge,
   projectDir: string,
-  driftedFiles: string[],
-  missingFiles: string[],
+  found: ConfigFileFindings,
+  canRestore: boolean,
 ): void {
+  const { driftedFiles, missingFiles, restorableFiles } = found;
   const read = readRecorded(cf, projectDir);
   if ('missing' in read) return void missingFiles.push(cf.file);
   if ('drifted' in read) return void driftedFiles.push(read.drifted);
   const live = read.live;
   const drift = classifyConfigDrift(live, toConfigMergeOp(cf));
-  if (drift !== 'intact') driftedFiles.push(driftLabel(cf.file, drift));
+  if (drift === 'intact') return;
+  driftedFiles.push(driftLabel(cf.file, drift));
+  // `sigil update` puts a missing fragment back without `--force`, so status reports it apart.
+  if (drift === 'missing' && canRestore) restorableFiles.push(cf.file);
 }
 
 /** What checking an entry's config records found, by kind of problem. */
@@ -97,17 +101,24 @@ export interface ConfigFileFindings {
   readonly movedFiles: string[];
   /** Records at a retired file the catalog no longer replaces; `update` cannot move them. */
   readonly retiredFiles: string[];
+  /** Bare paths of existing files whose recorded fragment is gone; `sigil update` puts it back. */
+  readonly restorableFiles: string[];
 }
 
-/** A target's retired config files, and whether `update` can move a record out of one. */
+/**
+ * A target's retired config files, whether `update` can move a record out of one, and whether it
+ * would put a removed fragment back in a file.
+ */
 export interface RetiredCheck {
   readonly destinations: readonly RetiredConfigDestination[];
   readonly canMove?: ((entry: ManifestEntry, file: string) => boolean) | undefined;
+  readonly canRestore?: ((entry: ManifestEntry, file: string) => boolean) | undefined;
 }
 
 /**
  * Checks every config-fragment record on `entry` against its live on-disk JSON file. A record at a
  * retired file is moved when `retired.canMove` allows it (always, without it), and retired otherwise.
+ * A removed fragment is restorable when `retired.canRestore` allows it (always, without it).
  */
 export function checkConfigFiles(
   entry: ManifestEntry,
@@ -115,10 +126,10 @@ export function checkConfigFiles(
   retired: RetiredCheck,
   found: ConfigFileFindings,
 ): void {
-  const { destinations, canMove } = retired;
+  const { destinations, canMove, canRestore } = retired;
   for (const cf of entry.configFiles!) {
     if (isAtRetiredDestination(cf, destinations)) {
       ((canMove?.(entry, cf.file) ?? true) ? found.movedFiles : found.retiredFiles).push(cf.file);
-    } else checkOneConfigFile(cf, projectDir, found.driftedFiles, found.missingFiles);
+    } else checkOneConfigFile(cf, projectDir, found, canRestore?.(entry, cf.file) ?? true);
   }
 }

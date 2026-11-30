@@ -24,9 +24,9 @@ Each phase gets its own step-level plan, `docs/plan-best-of-<phase>.md`, written
 | 3     | `docs/plan-best-of-variants.md` | Each phase 1 candidate built as a variant and run through the phase 2 screen against the current artifact and against nothing; keep the winner | later  |
 
 Phase 1 is done: the ledger is [`docs/decisions/adoption-ledger.md`](decisions/adoption-ledger.md). Its "Candidates"
-section gives phase 2 two harness changes (failure classes, a stratified permutation test) and phase 3 four artifact
-variants (the reviewers' evidence bar, a starter without language rules, an absent family member, mutation thinking in
-`generate-tests`). One idea is not measurable.
+section gives phase 2 two harness changes (failure classes, a stratified permutation test) and phase 3 three artifact
+variants (an opt-in or absent family member, "do not use for" clauses on skills, mutation thinking in `generate-tests`).
+Two ideas are not measurable in the lab; one of them, the reviewers' evidence bar, waits for the field measure.
 
 ## Rules for every phase
 

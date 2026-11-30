@@ -44,6 +44,113 @@ function writeJson(file: string, value: unknown): void {
   fs.writeFileSync(file, JSON.stringify(value, null, 2));
 }
 
+type ConfigKind = 'mcp' | 'hook' | 'settings';
+
+/** A config entry with one record per `[file, fragment, strategy]`; only id, kind, target and configFiles are read. */
+function configEntry(
+  kind: ConfigKind,
+  records: ReadonlyArray<readonly [string, Record<string, unknown>, Record<string, string>]>,
+): ManifestEntry {
+  return {
+    id: `shared/${kind}-probe`,
+    kind,
+    target: 'claude',
+    sigilVersion: '0.1.0',
+    files: [],
+    configFiles: records.map(([file, fragment, strategy]) => ({
+      file,
+      fragment,
+      strategy,
+      fragmentSha256: sha256(canonicalize(fragment)),
+    })),
+    installedAt: '2026-10-01T00:00:00.000Z',
+  } as unknown as ManifestEntry;
+}
+
+/** `restorableFiles` is not on `StatusResult` yet; read it through a cast. */
+const restorableOf = (result: unknown): string[] | undefined =>
+  (result as { restorableFiles?: string[] }).restorableFiles;
+
+const SETTINGS_FRAGMENT = { permissions: { allow: ['Bash(npm test)'] } };
+const HOOK_FRAGMENT = {
+  hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'probe' }] }] },
+};
+
+describe('computeStatus restorableFiles', () => {
+  const statusOf = (entry: ManifestEntry, dir: string) => {
+    const [result] = computeStatus(manifestOf(entry), dir, new Set([entry.id]));
+    return result!;
+  };
+
+  it('should list the file of a settings entry whose array-union items are gone', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.claude', 'settings.json'), { permissions: { allow: [] } });
+      const entry = configEntry('settings', [
+        ['.claude/settings.json', SETTINGS_FRAGMENT, { permissions: 'array-union' }],
+      ]);
+      const result = statusOf(entry, dir);
+      assert.equal(result.status, 'drifted', result.reason);
+      assert.deepEqual(restorableOf(result), ['.claude/settings.json']);
+    });
+  });
+
+  it('should list the file of a hook entry whose array-append fragment is gone', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.claude', 'settings.json'), { hooks: { PreToolUse: [] } });
+      const entry = configEntry('hook', [
+        ['.claude/settings.json', HOOK_FRAGMENT, { hooks: 'array-append' }],
+      ]);
+      const result = statusOf(entry, dir);
+      assert.equal(result.status, 'drifted', result.reason);
+      assert.deepEqual(restorableOf(result), ['.claude/settings.json']);
+    });
+  });
+
+  it('should list the file of an mcp entry whose server key is gone', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.mcp.json'), { mcpServers: {} });
+      const entry = configEntry('mcp', [
+        ['.mcp.json', { mcpServers: { probe: SERVER } }, { mcpServers: 'object-spread' }],
+      ]);
+      const result = statusOf(entry, dir);
+      assert.equal(result.status, 'drifted', result.reason);
+      assert.deepEqual(restorableOf(result), ['.mcp.json']);
+    });
+  });
+
+  it('should leave restorableFiles absent when one value changed', async () => {
+    await withTempDirAsync(async dir => {
+      writeJson(path.join(dir, '.mcp.json'), {
+        mcpServers: { probe: { command: 'other', args: SERVER.args } },
+      });
+      const entry = configEntry('mcp', [
+        ['.mcp.json', { mcpServers: { probe: SERVER } }, { mcpServers: 'object-spread' }],
+      ]);
+      const result = statusOf(entry, dir);
+      assert.equal(result.status, 'drifted', result.reason);
+      assert.equal(restorableOf(result), undefined);
+    });
+  });
+
+  it('should leave restorableFiles absent for an edited whole-file artifact', async () => {
+    await withTempDirAsync(async dir => {
+      fs.mkdirSync(path.join(dir, '.claude', 'rules'), { recursive: true });
+      fs.writeFileSync(path.join(dir, '.claude', 'rules', 'git.md'), 'my edit');
+      const entry = {
+        id: 'shared/git',
+        kind: 'rule',
+        target: 'claude',
+        sigilVersion: '0.1.0',
+        files: [{ path: '.claude/rules/git.md', sha256: sha256('original') }],
+        installedAt: '2026-10-01T00:00:00.000Z',
+      } as unknown as ManifestEntry;
+      const result = statusOf(entry, dir);
+      assert.equal(result.status, 'drifted', result.reason);
+      assert.equal(restorableOf(result), undefined);
+    });
+  });
+});
+
 describe('computeStatus for config entries', () => {
   it('should read a home-scoped record from its root, not from the project', async () => {
     await withTempDirAsync(async dir => {

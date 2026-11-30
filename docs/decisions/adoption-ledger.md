@@ -129,3 +129,33 @@ are here because later phases pick from them too.
 | `protect-config` fails closed on input it cannot parse (H0)                                        | B2: decide at implementation, P1              | `rejected`: failing open is deliberate and tested; the owner kept it, 2026-10-19                                                                                                                                                                             | `test/catalog/protect-config-hook.test.ts`; B2 results "H0"                                                                      |
 | A reviewer Bash guard                                                                              | B2: owner decides                             | `adopted`                                                                                                                                                                                                                                                    | `catalog/shared/hooks/reviewer-bash-guard.hook.md`; PR #105, #266                                                                |
 | A Copilot hook target                                                                              | B2: owner decides                             | `adopted`                                                                                                                                                                                                                                                    | `docs/decisions/copilot-hooks-2026-10.md`; PR #102                                                                               |
+
+## Candidates
+
+The `open` rows worth trying, ranked: first by expected effect on real use (the artifacts the 2026-11-20 audit run shows
+in use are the code reviewers and security auditors, then `cli`, `wizard` and their auditors, the architecture reviewers
+and `py-add-package`; see [`audits/2026-11-25/`](../audits/2026-11-25/README.md) § 5.2), then by cost. A run count is
+for one model, three runs a request, and is rough.
+
+### Candidates that change a catalog artifact (phase 3)
+
+| Rank | Idea (row)                                                             | The variant                                                                                                                                     | A win in the phase 2 screen                                                                                                                                     | Cost, about                                                          |
+| ---- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1    | "No case, no finding" (ponytail R1)                                    | The `code-reviewer` family, then `security-auditor`: a finding is reported only with the concrete input or call that breaks, else it is dropped | On the decoy set (`ts-review-2.json`), asked for by name: fewer false findings than the current reviewer and no planted defect lost; and not worse than nothing | 45 runs (three arms, five requests); reviewer runs are the dear ones |
+| 2    | No language content in the default install (superpowers, CLI-Anything) | A starter with the two reviewers and no language rules                                                                                          | The reviewers score the same with and without the rules installed, so the rules can leave the starter. A drop keeps them                                        | 15 runs: one more arm on the reviewer screen                         |
+| 3    | A language need not mirror the others (dotnet/skills)                  | A family without the Python or TypeScript member that ties: the member recorded as `absent`                                                     | The member ties with nothing in the phase 2 screen and the field measure (#226) shows no use. Deletion needs both                                               | None: it reads the phase 2 result                                    |
+| 4    | Mutation thinking in `generate-tests` (T2)                             | The `generate-tests` skill asks, for each assertion, which change to the code it would catch                                                    | The tests written kill more seeded defects than the current skill's and than nothing. Last, because the skill has 0 field uses                                  | 45 runs, plus a new request set with seeded defects                  |
+
+### Candidates that change the eval harness (phase 2)
+
+They go into the phase 2 plan, before the screen runs.
+
+| Rank | Idea (row)                                                     | The change                                                                                                                                               | Done when                                                                 | Cost    |
+| ---- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------- |
+| 1    | Classify an eval failure before editing (dotnet/skills E5)     | `test/evals/README.md` names the classes (harness, grader, request, artifact), and the ledger records one for every tie or loss before any artifact edit | Every tie or loss in the phase 2 ledger carries a class                   | No runs |
+| 2    | The stratified permutation for pass-or-fail results (E1, rest) | A test over every run within each request, beside the one-vote-per-request sign test, in the baseline harness's statistics                               | Unit-tested against hand-computed exact p-values in `npm run evals:check` | No runs |
+
+### Not measurable
+
+- **A language need not mirror the others, for C#, React and Angular.** No real repo uses those languages, and phase 2
+  screens only what real use touches, so their members stay untested, not tied.

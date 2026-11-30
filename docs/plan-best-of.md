@@ -19,9 +19,14 @@ Each phase gets its own step-level plan, `docs/plan-best-of-<phase>.md`, written
 
 | Phase | Plan                            | What it produces                                                                                                                               | Status |
 | ----- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1     | `docs/plan-best-of-ledger.md`   | The adoption ledger: every idea from the six catalogs as adopted, rejected or open, and a ranked list of open candidates                       | next   |
+| 1     | `docs/plan-best-of-ledger.md`   | The adoption ledger: every idea from the six catalogs as adopted, rejected or open, and a ranked list of open candidates                       | done   |
 | 2     | `docs/plan-best-of-screen.md`   | A Sonnet screen of the skills and agents in real use, each against the same model with nothing installed: the baseline                         | later  |
 | 3     | `docs/plan-best-of-variants.md` | Each phase 1 candidate built as a variant and run through the phase 2 screen against the current artifact and against nothing; keep the winner | later  |
+
+Phase 1 is done: the ledger is [`docs/decisions/adoption-ledger.md`](decisions/adoption-ledger.md). Its "Candidates"
+section gives phase 2 two harness changes (failure classes, a stratified permutation test) and phase 3 four artifact
+variants (the reviewers' evidence bar, a starter without language rules, an absent family member, mutation thinking in
+`generate-tests`). One idea is not measurable.
 
 ## Rules for every phase
 

@@ -91,6 +91,16 @@ Files: `docs/reference/config-kinds.md`, `.claude/rules/repo-config-merge.md`, `
 
 Test: `npm run format:check && npm run check-doc-comments`.
 
+## Review round (2026-11-29)
+
+The finish review found the put-back line printed where `update` restores nothing. Fixed on the branch:
+
+- The line is `sigil update --target <target> puts <id> back in <file>. To keep it out: …`, since a plain `update` acts
+  on one target only. This replaces the wording in steps 1 and 2.
+- `restorableFiles` leaves out a file `update` skips (no catalog op for it, the target refuses the artifact, an install
+  variable has no value) and is never set on an `orphaned` entry. `statusHooks` gives `computeStatus` a `canRestore`
+  hook next to `canMove`; the scan fills it in `src/freshness-config.ts`.
+
 ## Finish
 
 `npm run ci:local`, PR "fix(status): a removed config fragment is not called an edit that is kept", closes #273.

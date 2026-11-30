@@ -109,6 +109,8 @@ export interface StatusResult {
   missingFiles: string[];
   /** Config files the provider retired and the catalog no longer replaces; `update` cannot move them. */
   retiredFiles?: string[];
+  /** Config files that exist but lack the recorded fragment; `sigil update` puts it back without `--force`. */
+  restorableFiles?: string[];
   /** Why rendering the entry from today's catalog failed; `update` writes nothing for it. */
   renderError?: string;
   /** Why the entry's target now refuses this config artifact; `update` keeps it as installed. */

@@ -14,6 +14,7 @@ import { requireManifest } from './shared/manifest';
 import { printSourceLine } from './shared/catalog-groups';
 import { deliveredIdsFor, perCatalogWithPlugins, printPluginNotes } from './status-plugins';
 import { printStatusJson } from './status-json';
+import { isRemovedFragment, REMOVED_SUMMARY, REMOVED_WORD, statusNextSteps } from './status-steps';
 import { isConfigKind } from '../kinds';
 import type { Freshness } from '../freshness';
 import type { OverlaidCatalog } from '../overlays';
@@ -56,7 +57,9 @@ function printStatusTable(statuses: ReturnType<typeof computeStatus>): void {
   for (const s of statuses) {
     const icon = STATUS_ICONS[s.status] ?? '?';
     const depTag = s.entry.dependentOf.length ? `  (dep of ${s.entry.dependentOf.join(', ')})` : '';
-    console.log(`  ${icon}  ${s.entry.id}  [${statusWord(s.status)}]${depTag}`);
+    console.log(
+      `  ${icon}  ${s.entry.id}  [${isRemovedFragment(s) ? REMOVED_WORD : statusWord(s.status)}]${depTag}`,
+    );
     if (s.reason) console.log(`     ${s.reason}`);
     for (const f of s.driftedFiles) console.log(`     ~ ${f}`);
     for (const f of s.missingFiles) console.log(`     ! ${f} (missing)`);
@@ -76,56 +79,19 @@ function printScanNotes(s: StatusResult): void {
   }
 }
 
-/**
- * The command that fixes each problem `status` found. They differ on purpose: `sigil update`
- * re-renders files that exist and re-merges config fragments, but it does not recreate a deleted
- * whole-file artifact (it reports "already up-to-date"); `sigil add` does.
- */
-export function statusNextSteps(statuses: readonly StatusResult[]): string[] {
-  const has = (status: StatusResult['status']): boolean => statuses.some(s => s.status === status);
-  const steps = statuses.filter(s => s.status === 'missing').map(restoreStep);
-  if (has('outdated')) steps.push('Refresh outdated artifacts: sigil update');
-  if (has('drifted')) {
-    steps.push(
-      'Files you edited are kept. To replace them with the catalog version: sigil update --force',
-    );
-  }
-  if (has('orphaned')) {
-    steps.push(
-      'Artifacts no longer in the catalog can be removed. Preview the cleanup: sigil prune',
-    );
-  }
-  return [...steps, ...scanSteps(statuses)];
-}
-
-/** The steps for what the freshness scan found: failed renders, retired files, new dependencies. */
-function scanSteps(statuses: readonly StatusResult[]): string[] {
-  const steps: string[] = [];
-  if (statuses.some(s => s.renderError)) {
-    steps.push('Fix the catalog error behind a failed render, then check it: sigil status');
-  }
-  for (const { entry } of statuses.filter(s => s.retiredFiles)) {
-    steps.push(
-      `Remove ${entry.id}, whose config file was retired: sigil uninstall ${entry.id} --target ${entry.target}`,
-    );
-  }
-  if (statuses.some(s => s.newDependencies)) steps.push('Install new dependencies: sigil update');
-  return steps;
-}
-
-/** How to bring one missing artifact back: config fragments via `update`, whole files via `add`. */
-function restoreStep({ entry }: StatusResult): string {
-  return isConfigKind(entry.kind)
-    ? `Restore ${entry.id}: sigil update ${entry.id} --target ${entry.target}`
-    : `Restore ${entry.id}: sigil add ${entry.kind}:${entry.id} --target ${entry.target} --yes`;
-}
+export { statusNextSteps } from './status-steps';
 
 /** Prints the trailing summary line and what to run next. */
 function printStatusSummary(statuses: ReturnType<typeof computeStatus>): void {
   const counts: Record<string, number> = {};
-  for (const s of statuses) counts[s.status] = (counts[s.status] ?? 0) + 1;
+  const words: Record<string, string> = {};
+  for (const s of statuses) {
+    const key = isRemovedFragment(s) ? 'removed' : s.status;
+    words[key] = key === 'removed' ? REMOVED_SUMMARY : statusWord(s.status);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
   const summary = Object.entries(counts)
-    .map(([k, n]) => `${n} ${statusWord(k)}`)
+    .map(([k, n]) => `${n} ${words[k]}`)
     .join(', ');
   console.log(`\n  ${statuses.length} artifact(s): ${summary}`);
 

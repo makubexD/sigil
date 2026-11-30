@@ -22,6 +22,7 @@ function statusJsonRow(s: StatusResult, catalog?: CatalogSource): Record<string,
     reason: s.reason,
     // Each is absent unless non-empty, so JSON.stringify leaves it out.
     retiredFiles: s.retiredFiles,
+    restorableFiles: s.restorableFiles,
     renderError: s.renderError,
     keptReason: s.keptReason,
     newDependencies: s.newDependencies,

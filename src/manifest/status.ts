@@ -67,6 +67,7 @@ function checkEntryFiles(
     missingFiles: [],
     movedFiles: [],
     retiredFiles: [],
+    restorableFiles: [],
   };
   if (isConfigKind(entry.kind) && entry.configFiles && entry.configFiles.length > 0) {
     const destinations = extras.retiredFor?.(entry.target) ?? [];
@@ -84,17 +85,14 @@ function statusForEntry(
   extras: ComputeStatusExtras,
 ): StatusResult {
   const found = checkEntryFiles(entry, projectDir, extras);
-  const { driftedFiles, missingFiles, movedFiles, retiredFiles } = found;
-  const result = deriveStatus({
-    entry,
-    catalogIds,
-    driftedFiles,
-    missingFiles,
-    movedFiles,
-    currentTemplateOf: extras.currentTemplateOf,
-    isStale: extras.isStale,
-  });
-  return retiredFiles.length > 0 ? { ...result, retiredFiles } : result;
+  const { retiredFiles, restorableFiles, ...files } = found;
+  const { currentTemplateOf, isStale } = extras;
+  const result = deriveStatus({ entry, catalogIds, ...files, currentTemplateOf, isStale });
+  return {
+    ...result,
+    ...(retiredFiles.length > 0 && { retiredFiles }),
+    ...(restorableFiles.length > 0 && { restorableFiles }),
+  };
 }
 
 function checkWholeFiles(

@@ -44,7 +44,7 @@ reason given, not for a setup error.
 | `sigil status --json`, the removed-fragment entry                                              | `status` is `drifted`, `restorableFiles` is present                                                                  |
 | `statusNextSteps` with no restorable entry                                                     | Output as before this plan                                                                                           |
 
-Test: `npm run build && node --test test-compiled/test/commands/status-wording.test.js test-compiled/test/manifest-status-config.test.js`
+Test: `npm run build && npm run build:test && node --test test-compiled/commands/status-wording.test.js test-compiled/manifest-status-config.test.js`
 (the new cases fail, the old ones pass).
 
 ## Step 2: report the files `update` puts back, and word them `[worker:medium]`
@@ -70,7 +70,7 @@ Files: `src/manifest/status-config-check.ts`, `src/manifest/status.ts`, `src/man
 Callers outside these files that read `StatusResult` (`src/wizard/`, `src/install-state.ts`,
 `src/commands/restore-missing.ts`) must keep compiling unchanged; stop if one needs an edit.
 
-Test: `npm run build && node --test test-compiled/test/commands/status-wording.test.js test-compiled/test/manifest-status-config.test.js`
+Test: `npm run build && npm run build:test && node --test test-compiled/commands/status-wording.test.js test-compiled/manifest-status-config.test.js`
 (all pass), then `npm run lint`.
 
 ## Step 3: docs and the rule line `[inline: user-facing copy]`

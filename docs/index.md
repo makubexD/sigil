@@ -60,6 +60,8 @@ Moved from the root `CLAUDE.md`. Paths are from the repository root.
 ## Project history and backlog (not user docs)
 
 - [decisions/](decisions/README.md): point-in-time decision logs and retrospectives.
+  - [decisions/adoption-ledger.md](decisions/adoption-ledger.md): every idea from the six example catalogs, as adopted,
+    rejected, open or superseded.
 - [audits/](audits/): measurement logs and campaign notes.
 - [ideas/](ideas/): the gap backlog; one short brief per planned or missing capability.
 

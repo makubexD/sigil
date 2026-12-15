@@ -47,7 +47,7 @@ Test: `npm run test:built`; the rule-load check passes against the new baseline.
 
 ## Step 4: remove unused skills from the real repos `[inline: the owner's repos, the owner decides]` (#226)
 
-Files: none in sigil; `sigil remove <id>` in each repo.
+Files: none in sigil; `sigil uninstall --project-dir <repo> <id>` in each repo (`sigil remove` deletes from the catalog).
 Proposed (0 uses in the period): `py-generate-tests` in invoice-bot; `ts-generate-tests` and `ts-audit-deps` in
 SyncSettings; `py-generate-tests`, `py-sync-tests`, `py-document` and `feature` in MakuVisaApptScheduler. Leave
 `py-packaging` and `py-dependencies` until 20 more sessions. Edit this list before `/next`. Skip `ts-add-package` and

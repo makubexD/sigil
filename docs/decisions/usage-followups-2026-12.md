@@ -10,7 +10,7 @@ Source: the 2026-12-15 real-usage measure (#226, PR #282) and #283. Plan:
 | Change                                                                                      | Evidence                                                                      |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Reviewers and auditors (Python, TypeScript) state the bash guard's two rules (#283)         | Effect unmeasured: only the field measure (plan step 5) can show it           |
-| Seven Python and seven TypeScript agent descriptions cut to 300 B or less (name included)   | Listing: Python 5,219 to 4,094 B, TypeScript 5,611 to 4,417 B; dispatch probe |
+| Seven Python and seven TypeScript agent descriptions cut to 300 B or less (name included)   | Listing: Python 5,219 to 4,107 B, TypeScript 5,611 to 4,414 B; dispatch probe |
 | `ts-code-quality`, `ts-project-layout`, `ts-dependencies` cut to the lines a screen kept    | 108 Haiku runs per rule, then 108 again with the cut rules                    |
 | `sigil delete` help says it deletes from the catalog source, not from a project             | The plan itself named `sigil remove` as the way to uninstall a skill          |
 | Unused skills uninstalled from the three real repos (`sigil uninstall`, not `sigil remove`) | 0 uses in the measured period                                                 |
@@ -41,3 +41,13 @@ Source: the 2026-12-15 real-usage measure (#226, PR #282) and #283. Plan:
 7. **Lines no request can test** stay: Open/Closed, Liskov, Interface Segregation, the 10-exports and 5-imports smell, the TSDoc
    contract, `publint`, the lockfile commit.
 8. **The guard bullet's effect** (reviewer-guard blocks per review) is only measurable in the field; plan step 5.
+
+## Review fixes (2026-12-15)
+
+The Opus review of this branch found, and the branch now fixes: `ts-project-layout` had lost `strict` and `declaration`
+(the minimum tsconfig failed with TS5069) and its never-disable line; `ts-code-quality` had lost its TSDoc clause; the
+`sigil delete` text in `docs/reference/cli-flags.md` was stale; six read-only agents had lost "(Bash read-only by
+instruction)"; `ts-new-project` pointed at an `exports` example that was cut. Still open: the Python descriptions have
+no dispatch probe; some "3 of 3" checks pass by default and need a count of real passes; run records do not hash the
+rule text; `ts-dependencies` has no reference-solution check; the guard bullet says "Claude Code's temp folder" in
+agents that also render for other targets and sits next to "make no edits".

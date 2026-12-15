@@ -463,8 +463,8 @@ Options:
 ```text
 Usage: sigil delete|remove [options] <id>
 
-Remove a catalog artifact from the source. Prompts for confirmation unless
---yes.
+Delete a catalog artifact from the source, not from a project (use `sigil
+uninstall` for that). Prompts for confirmation unless --yes.
 
 Options:
   --catalog-dir <dir>  Path to catalog/ (default: <package>/catalog)

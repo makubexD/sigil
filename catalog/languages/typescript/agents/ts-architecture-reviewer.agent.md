@@ -3,7 +3,7 @@ id: typescript/ts-architecture-reviewer
 kind: agent
 title: Architecture Reviewer (TypeScript)
 description: >-
-  Use to review the structural and design-level health of a TypeScript codebase (coupling, cohesion, layering, circular imports, SOLID) or to propose a module structure for a new project. Makes no edits. Use proactively when adding modules or refactoring boundaries.
+  Use to review the structure and design health of a TypeScript codebase (coupling, cohesion, layering, circular imports, SOLID) or propose a module structure. Makes no edits (Bash read-only by instruction). Use proactively when adding modules or moving boundaries.
 name: ts-architecture-reviewer
 language: typescript
 tags:

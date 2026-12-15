@@ -50,7 +50,7 @@ before overwriting. Take the runner from `--runner`, else ask; default to `node:
 ```
 
 Write `package.json` with `"type": "module"`, `"engines": { "node": ">=20" }`, an `exports` map
-pointing at `./dist/index.js` per `ts-project-layout`, and these scripts:
+pointing at `./dist/index.js` (`types` and `import` conditions), and these scripts:
 
 ```json
 {

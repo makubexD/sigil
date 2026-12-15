@@ -28,6 +28,7 @@ Every project should have a `tsconfig.json` (or extend a root `tsconfig.base.jso
 ```json
 {
   "compilerOptions": {
+    "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "exactOptionalPropertyTypes": true,
@@ -37,6 +38,7 @@ Every project should have a `tsconfig.json` (or extend a root `tsconfig.base.jso
     "target": "ES2022",
     "module": "ESNext",
     "outDir": "dist",
+    "declaration": true,
     "declarationMap": true,
     "sourceMap": true
   }
@@ -44,7 +46,7 @@ Every project should have a `tsconfig.json` (or extend a root `tsconfig.base.jso
 ```
 
 In a monorepo, put shared compiler options in a root `tsconfig.base.json` and extend it in each
-package.
+package. Never silently disable a strict check without a documented reason.
 
 ## ESM / CJS and the `exports` Map
 
@@ -55,7 +57,7 @@ with `publint` and `@arethetypesright/cli` before publishing.
 ## Path Aliases
 
 Keep the ESLint `import/resolver` settings in step with the `paths` in `tsconfig.json`. Inconsistency
-between them causes build-passes-but-tests-fail or tests-pass-but-build-fails scenarios.
+between them causes builds that pass while linting or editor resolution fails.
 
 ## Workspaces and Project References
 

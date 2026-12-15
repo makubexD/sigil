@@ -49,7 +49,7 @@ obstructs testing) and Service Locator (obscures dependencies, inverts control i
 
 <!-- slot: error-handling -->
 For recoverable paths, return an explicit result (a typed `T | undefined` or a discriminated union
-`{ ok: true; value: T } | { ok: false; error: string }`) rather than throwing.
+`{ ok: true; value: T } | { ok: false; error: string }`) rather than throwing, with the contract documented in TSDoc.
 
 Catch the **narrowest** type possible (`e instanceof SpecificError`) and rethrow anything else unchanged.
 

@@ -2,7 +2,7 @@
 id: typescript/ts-dependencies
 kind: rule
 title: Dependencies (TypeScript)
-description: TypeScript dependency management — Node built-ins first, lockfile, dep categories, vet before adding, remove unused
+description: TypeScript dependency management — Node built-ins first, lockfile, vet before adding
 language: typescript
 appliesTo:
   - "**/package.json"

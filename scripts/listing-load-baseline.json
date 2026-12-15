@@ -8,8 +8,8 @@
     "reason": "new-project and add-project skills are user-invoked only (#215)"
   },
   "python": {
-    "bytes": 4096,
-    "reason": "Python and TypeScript agent descriptions cut to the 300 B budget (#226)"
+    "bytes": 4107,
+    "reason": "Python and TypeScript agent descriptions cut to the 300 B budget; reviewers and auditors keep the Bash read-only note (#226)"
   },
   "react": {
     "bytes": 5395,
@@ -20,7 +20,7 @@
     "reason": "first recorded listing size (#224)"
   },
   "typescript": {
-    "bytes": 4411,
-    "reason": "Python and TypeScript agent descriptions cut to the 300 B budget (#226)"
+    "bytes": 4414,
+    "reason": "Python and TypeScript agent descriptions cut to the 300 B budget; reviewers and auditors keep the Bash read-only note (#226)"
   }
 }

@@ -1,7 +1,7 @@
 {
   "typescript": {
-    "bytes": 9880,
-    "reason": "ts-code-quality, ts-project-layout and ts-dependencies cut to the lines the baseline screens did not show the model already follows (#226)"
+    "bytes": 9919,
+    "reason": "ts-project-layout keeps strict, declaration and the never-disable line; ts-code-quality keeps the TSDoc clause (#226 review)"
   },
   "angular": {
     "bytes": 14445,

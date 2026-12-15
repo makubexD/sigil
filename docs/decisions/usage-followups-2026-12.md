@@ -10,7 +10,7 @@ Source: the 2026-12-15 real-usage measure (#226, PR #282) and #283. Plan:
 | Change                                                                                      | Evidence                                                                      |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Reviewers and auditors (Python, TypeScript) state the bash guard's two rules (#283)         | Effect unmeasured: only the field measure (plan step 5) can show it           |
-| Seven Python and seven TypeScript agent descriptions cut to 300 B or less (name included)   | Listing: Python 5,219 to 4,107 B, TypeScript 5,611 to 4,414 B; dispatch probe |
+| Seven Python and seven TypeScript agent descriptions cut to 300 B or less (name included)   | Listing: Python 5,219 to 4,107 B, TypeScript 5,611 to 4,412 B; dispatch probe |
 | `ts-code-quality`, `ts-project-layout`, `ts-dependencies` cut to the lines a screen kept    | 108 Haiku runs per rule, then 108 again with the cut rules                    |
 | `sigil delete` help says it deletes from the catalog source, not from a project             | The plan itself named `sigil remove` as the way to uninstall a skill          |
 | Unused skills uninstalled from the three real repos (`sigil uninstall`, not `sigil remove`) | 0 uses in the measured period                                                 |

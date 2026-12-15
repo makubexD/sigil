@@ -3,10 +3,7 @@ id: typescript/ts-code-reviewer
 kind: agent
 title: Code Reviewer (TypeScript)
 description: >-
-  Use to review a TypeScript/Node.js diff, file, or scope for bugs, correctness, security, and quality issues against
-  the project's documented conventions. Fast per-change generalist gate — makes no edits (Bash is
-  read-only by instruction, not sandboxed); returns a severity-ranked report. Use proactively
-  after non-trivial changes.
+  Use to review a TypeScript/Node.js diff, file, or scope for bugs, correctness, security, and convention issues. Fast per-change generalist gate; makes no edits (Bash read-only by instruction); returns a severity-ranked report. Use proactively after non-trivial changes.
 name: ts-code-reviewer
 language: typescript
 tags:
@@ -111,6 +108,8 @@ vitest run --reporter=verbose
 If absent, skip and note "formatter not configured".
 
 Record exit codes and include any error output verbatim.
+
+- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
 
 ## 5. Output
 

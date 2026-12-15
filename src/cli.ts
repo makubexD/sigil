@@ -380,7 +380,9 @@ program
 program
   .command('delete <id>')
   .alias('remove')
-  .description('Remove a catalog artifact from the source. Prompts for confirmation unless --yes.')
+  .description(
+    'Delete a catalog artifact from the source, not from a project (use `sigil uninstall` for that). Prompts for confirmation unless --yes.',
+  )
   .option('--catalog-dir <dir>', 'Path to catalog/', resolveDefault('catalog'))
   .option('--yes', 'Skip confirmation prompt')
   .option('--dry-run', 'Preview what would be deleted without deleting')
@@ -431,7 +433,10 @@ const HELP_LAYOUT: Readonly<Record<string, { group: string; summary: string }>> 
   patch: { group: AUTHOR, summary: 'Change fields of a catalog artifact' },
   move: { group: AUTHOR, summary: 'Rename or relocate an artifact' },
   retarget: { group: AUTHOR, summary: "Change an artifact's platforms" },
-  delete: { group: AUTHOR, summary: 'Remove an artifact from the catalog' },
+  delete: {
+    group: AUTHOR,
+    summary: 'Delete from the catalog (not an install)',
+  },
   check: { group: AUTHOR, summary: 'Validate catalog source files' },
   import: { group: AUTHOR, summary: 'Import Claude template or Copilot layout' },
   sync: { group: AUTHOR, summary: 'Check catalog vs templates/standards' },

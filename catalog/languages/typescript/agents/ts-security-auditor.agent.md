@@ -3,11 +3,7 @@ id: typescript/ts-security-auditor
 kind: agent
 title: Security Auditor (TypeScript)
 description: >-
-  Use to conduct a deep, codebase-wide security audit of a TypeScript/Node.js project and produce a prioritized remediation
-  report. Makes no edits (Bash is read-only by instruction, not sandboxed). Sweeps the entire
-  codebase for threat-surface issues: hardcoded secrets, injection, prototype pollution, unsafe
-  deserialization, and dependency CVEs. Use proactively before releases, when adding
-  authentication or external I/O, or when handling sensitive data.
+  Use for a codebase-wide security audit of a TypeScript/Node.js project with a remediation report: secrets, injection, prototype pollution, unsafe deserialization, dep CVEs. Makes no edits (Bash read-only by instruction). Use proactively before releases or when adding auth or I/O.
 name: ts-security-auditor
 language: typescript
 tags:
@@ -131,6 +127,8 @@ eslint . --no-eslintrc -c '{"plugins":["security"],"extends":["plugin:security/r
 ```
 
 Include output verbatim in a "Tooling" section.
+
+- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
 
 ## 5. Output
 

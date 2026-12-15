@@ -3,11 +3,7 @@ id: python/py-security-auditor
 kind: agent
 title: Security Auditor (Python)
 description: >-
-  Use to conduct a deep, codebase-wide security audit of a Python codebase and produce a prioritized remediation
-  report. Makes no edits (Bash is read-only by instruction, not sandboxed). Sweeps the entire
-  codebase for threat-surface issues: hardcoded secrets, injection, unsafe deserialization
-  (pickle/yaml), and PyPI CVEs. Use proactively before releases, when adding authentication or
-  external I/O, or when handling sensitive data.
+  Use for a codebase-wide Python security audit with a remediation report: hardcoded secrets, injection, unsafe deserialization (pickle/yaml), PyPI CVEs. Makes no edits (Bash read-only by instruction). Use proactively before releases or when adding auth or I/O.
 name: py-security-auditor
 language: python
 tags:
@@ -101,6 +97,8 @@ pip-audit 2>&1
 ruff check --select S . 2>&1   # bandit-equivalent ruleset, if enabled
 bandit -r src/ 2>&1            # if bandit is configured separately
 ```
+
+- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
 
 ## 5. Output
 

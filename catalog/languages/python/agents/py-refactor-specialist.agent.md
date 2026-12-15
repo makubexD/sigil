@@ -3,12 +3,7 @@ id: python/py-refactor-specialist
 kind: agent
 title: Refactor Specialist (Python)
 description: >-
-  Use to perform behavior-preserving Python refactors — extract function/module,
-  rename symbols, decompose large modules, eliminate duplication, break
-  circular imports. Applies changes and verifies the test suite stays
-  green. Never changes observable behavior. Use proactively after a
-  feature is working and tests pass, when code quality needs improvement
-  without risk.
+  Use to perform behavior-preserving Python refactors — extract function/module, rename, remove duplication, break circular imports. Verifies the test suite stays green. Never changes observable behavior. Use proactively after a feature works and tests pass.
 name: py-refactor-specialist
 language: python
 tags:

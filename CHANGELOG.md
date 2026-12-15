@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ts-code-quality`, `ts-project-layout` and `ts-dependencies` are cut to the lines the baseline screens did not show the model
+  already follows (#226): the error-handling slot of `ts-code-quality`, and most of the other two (5.6 to 2.7 KB and 4.0 to 1.9 KB).
+  Kept: what changed behaviour, and what no request tests.
+- `sigil delete` (alias `remove`) now says in its help that it deletes from the catalog source, not from a project; `sigil uninstall`
+  removes an install. A plan step had named `sigil remove` for the second.
+- The Python and TypeScript agent descriptions fit the 300 B listing budget (#226): the listing drops from 5,219 to 4,107 B for
+  Python and from 5,611 to 4,412 B for TypeScript. The read-only reviewers and auditors keep "Makes no edits (Bash
+  read-only by instruction)". The TypeScript agent-dispatch probe still picks the right agent 24 of 24; the Python
+  descriptions were not probed.
+- The Python and TypeScript code reviewers and security auditors say how to work under the bash guard (#283): scratch files
+  only in Claude Code's temp folder, with a literal absolute path, and no inline code (`python -c`, `node -e`).
 - The add-package skills follow the repo's lockfile instead of assuming npm (#217). `ts-add-package`, `ng-add-package`, `ts-npm`
   and `ng-npm` now say to use the tool the lockfile names (`bun.lock`, `pnpm-lock.yaml`, `yarn.lock`) and never to run
   `npm install` there; `react-add-package`, which already detected pnpm and Yarn, also detects Bun. In a Bun project,

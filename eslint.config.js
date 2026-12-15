@@ -116,6 +116,8 @@ module.exports = tseslint.config(
       'test/evals/*/fixture*/**',
       // Baseline-gate sample projects: a run's starting point, never part of this repo's build
       'test/evals/baseline/requests/fixtures/**',
+      // Reference solutions that grader checks are verified against: overlays on a fixture, never built here
+      'test/evals/baseline/requests/checks/*-refs/**',
       // Eval run archives: agent-written source, recorded as produced (test/evals/code-quality)
       'test/evals/*/runs/**',
       'eslint.config.js',

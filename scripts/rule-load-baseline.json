@@ -1,7 +1,7 @@
 {
   "typescript": {
-    "bytes": 10387,
-    "reason": "ts-security, ts-async and ts-logging cut to the lines the baseline screens did not show the model already follows (#225)"
+    "bytes": 9919,
+    "reason": "ts-code-quality keeps the TSDoc clause (#226 review)"
   },
   "angular": {
     "bytes": 14445,

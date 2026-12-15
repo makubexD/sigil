@@ -3,12 +3,7 @@ id: python/py-api-compat-reviewer
 kind: agent
 title: API Compatibility Reviewer (Python)
 description: >-
-  Use to review whether bumping a package's major version, or any other change, will break
-  downstream consumers — public API compatibility for published PyPI packages before a release.
-  Makes no edits (Bash is read-only by instruction, not sandboxed); returns a
-  Breaking/Behavioral/Compatible tiered report with a SemVer recommendation. Specializes in what
-  callers see: exported symbols, public function signatures, and runtime-behavioral contracts. Use
-  before any release that could affect downstream consumers (Python).
+  Use to review whether a major-version bump or other change breaks downstream consumers (public API of published Python packages). Makes no edits (Bash read-only by instruction); returns a Breaking/Behavioral/Compatible report with a SemVer call. Use before any release.
 name: py-api-compat-reviewer
 language: python
 tags:

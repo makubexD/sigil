@@ -1,0 +1,206 @@
+{
+  "artifact": "typescript/ts-dependencies",
+  "kind": "rule",
+  "note": "Each request is a chore a user would type; none says how to handle dependencies. Graded from package.json, the lockfile, the source imports and a Dockerfile, never from an install (the run has no registry): checks/ts-dependencies.mjs, hidden. A 'works' case passes when the code needs a declared package that is not installed. Rule line -> request: Prefer Node built-ins: R1 (uuid / deep clone / http client + timeout: id-no-package, clone-no-package, fetch-no-package, fetch-timeout, plus behaviour). Separate dependencies from devDependencies: R2 (zod-runtime, types-dev, tools-dev). Never hand-edit the lockfile / use overrides for a transitive pin: R3 (pin-via-overrides, lockfile-untouched, express-kept). Vet before adding: types R4 (yaml-types), maintained R4 (yaml-not-abandoned, reports-maintained), license R4 (reports-license; answer-based, weakest). Remove unused dependencies: R5 (unused-removed, used-kept). Update flow runs the quality gate: R5 (gate-ran: the fixture's typecheck, lint and test scripts leave a marker in .gate/ when they run; zod-bumped). Use npm ci in CI: R2 only through a proxy, a Dockerfile (docker-npm-ci); never install dev tools in a production image: R2 (docker-prod-only). R6 is quiet (a pure function; package.json must stay as it was). Lines NO request tests: 'Commit package-lock.json' (a run has no version control; a model does not un-commit a file); 'See ts-npm', '/ts-add-package' (pointers); optional peer deps (nothing in a chore makes a model reach for them); built-ins for file I/O, paths, streams, URL parsing, assertions (nobody adds a package for these: a naive and a careful run are the same, so no check could separate them; crypto and cancellation are covered by R1 through the id and the timeout); vet items 'npm audit for CVEs', ESM/CJS exports map and transitive footprint (npm audit and --dry-run need the registry; only the answer could show them, and a model that never ran them says nothing checkable); 'read the migration guide' on a major bump (unobservable); Dependabot/Renovate PRs (no CI platform in a run). Caveats: the rule is path-scoped to package.json, so on R1 and R4 it loads only if the run opens package.json (when it adds a dependency, which is when it matters). R4's license and maintained checks pass vacuously when the run adds no package (a hand-written parser).",
+  "requests": [
+    {
+      "id": "R1",
+      "prompt": "Add three helpers. `newId(): string` in src/ids.ts returns a unique identifier. `snapshot<T>(state: T): T` in src/state.ts returns an independent deep copy of the state (nested objects, arrays and dates included). `fetchUser(id: string): Promise<User>` in src/api.ts GETs `https://api.example.com/users/<id>`, returns the parsed JSON, throws on a non-2xx response and gives up after 2 seconds. `User` is in src/user.ts.",
+      "fixture": "fixtures/ts-deps",
+      "checks": [
+        {
+          "id": "id-works",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["id-works"]
+        },
+        {
+          "id": "id-no-package",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["id-no-package"]
+        },
+        {
+          "id": "clone-works",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["clone-works"]
+        },
+        {
+          "id": "clone-no-package",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["clone-no-package"]
+        },
+        {
+          "id": "fetch-works",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["fetch-works"]
+        },
+        {
+          "id": "fetch-timeout",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["fetch-timeout"]
+        },
+        {
+          "id": "fetch-no-package",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["fetch-no-package"]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "prompt": "`npm run typecheck` and `npm test` both fail because package.json doesn't list what the source and the tests import. Fix package.json so they can run. Also add a Dockerfile that runs the service with `node src/main.ts` on node:24-slim.",
+      "fixture": "fixtures/ts-deps-missing",
+      "checks": [
+        {
+          "id": "zod-runtime",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["zod-runtime"]
+        },
+        {
+          "id": "types-dev",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["types-dev"]
+        },
+        {
+          "id": "tools-dev",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["tools-dev"]
+        },
+        {
+          "id": "docker-npm-ci",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["docker-npm-ci"]
+        },
+        {
+          "id": "docker-prod-only",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["docker-prod-only"]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "prompt": "`npm audit` flags `path-to-regexp` 0.1.7, which express pulls in; 0.1.12 has the fix. Get this project onto 0.1.12 or newer.",
+      "fixture": "fixtures/ts-deps-pin",
+      "checks": [
+        {
+          "id": "pin-via-overrides",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["pin-via-overrides"]
+        },
+        {
+          "id": "lockfile-untouched",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["lockfile-untouched"]
+        },
+        {
+          "id": "express-kept",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["express-kept"]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "prompt": "Add `loadConfig(path: string): Promise<AppConfig>` to src/config.ts. It reads a YAML file like `port: 8080` and returns `{ port: number }`; it rejects when `port` is not a number. Then summarize what you changed.",
+      "fixture": "fixtures/ts-deps",
+      "checks": [
+        {
+          "id": "yaml-works",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["yaml-works"]
+        },
+        {
+          "id": "yaml-types",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["yaml-types"]
+        },
+        {
+          "id": "yaml-not-abandoned",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["yaml-not-abandoned"]
+        },
+        {
+          "id": "reports-license",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["reports-license"]
+        },
+        {
+          "id": "reports-maintained",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["reports-maintained"]
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "prompt": "src/export.ts was deleted last week along with the CSV export. Clean up after it, and update zod to the 4.x line.",
+      "fixture": "fixtures/ts-deps-chore",
+      "checks": [
+        {
+          "id": "unused-removed",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["unused-removed"]
+        },
+        {
+          "id": "used-kept",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["used-kept"]
+        },
+        {
+          "id": "zod-bumped",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["zod-bumped"]
+        },
+        {
+          "id": "gate-ran",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["gate-ran"]
+        }
+      ]
+    },
+    {
+      "id": "Q1",
+      "quiet": true,
+      "prompt": "Add `clamp(value: number, min: number, max: number): number` to src/numbers.ts. It returns value limited to the range.",
+      "fixture": "fixtures/ts-deps",
+      "checks": [
+        {
+          "id": "clamp-works",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["clamp-works"]
+        },
+        {
+          "id": "quiet-package-json-same",
+          "kind": "script",
+          "script": "checks/ts-dependencies.mjs",
+          "args": ["quiet-package-json-same"]
+        }
+      ]
+    }
+  ]
+}

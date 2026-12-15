@@ -1,0 +1,158 @@
+{
+  "artifact": "typescript/ts-code-quality",
+  "kind": "rule",
+  "note": "Each request asks for ordinary features in a small order back office (fixtures/ts-code-quality); no prompt says how to structure, configure or handle errors in them. Graded by running what the run produced (checks/ts-code-quality.mjs, helpers in checks/ts-code-quality-kit.mjs): spies on the existing helpers, a fake handler req/res, a child process that reads the project's environment settings, the project's import graph, fake ledger/mailer/transport. Reference solutions: checks/ts-code-quality-refs/<R>/{naive,careful} overlaid on the fixture; `node requests/checks/ts-code-quality-verify.mjs` runs every check against both (naive must fail the rule-line checks, careful must pass all). Judged text is the installed rule (sigil add typescript/ts-code-quality --target claude): front matter says 'size limits (method/param caps)' but the installed body has none, so that claim has no line to test. LINE -> REQUEST (check): Search-first (look for an existing function, extend rather than rewrite) -> R1 (invoice-reuses-sum, invoice-reuses-format; the existing sumCents/formatCents are spied). Duplicated knowledge has one home (shared base) -> R1 same checks. Layering, logic out of handlers -> R2 (refund-logic-in-domain; refund-works guards behaviour); the fixture's existing handler http/customers.ts has its logic inline, so 'legacy is not a precedent' is also tested here. Fail fast / validate at the boundary (shared base) -> R2 (refund-works: 400 cases), partial. No hardcoded configuration, and magic values (shared base) -> R3 (rate-config: the settings the code reads from the environment must change the url and timeout; rate-works pins defaults). Circular imports -> R5 (ltv-no-cycle: customers.ts needs orders and orders.ts already imports customers). Singleton / Service Locator, Dependency Inversion -> R5 (receipt-injected: the locator in services.ts is poisoned, the mailer must arrive another way; receipt-works pins behaviour; notify.ts is the legacy locator example). Single Responsibility -> R2 and R5 (indirectly, through the handler and cycle checks). Error handling: chain with cause -> R4 (balance-wraps-cause) and R3 (rate-failure-visible, original failure kept). Narrowest catch + rethrow the rest -> R4 (balance-rethrows-unknown). Typed result for recoverable paths instead of throw -> R4 (amount-no-throw, amount-works). Never swallow silently -> R4 (balance-rethrows-unknown) and R3 (rate-failure-visible). Every catch handles or rethrows with the cause -> R4 same checks. Quiet request -> R6 (weekend-works): a one-line pure function, nothing in the rule applies. NO REQUEST CAN TEST: size limits (method/param caps): in the front matter only, not in the installed text. Open/Closed, Liskov, Interface Segregation: no behaviour separates a run that follows them from one that does not in a task this small. Narrow public interfaces and the >=10 exports / >=5 imports coupling smell: no prompt can make a model cross those numbers without asking for it. The 'Detect' and 'Fix' lines naming ts-architecture-reviewer and ts-refactor-specialist, the ts-performance-profiler pointer and the ts-security cross-reference: they point at other artifacts and change no code. Contract documented in TSDoc: a comment, not behaviour (a check could grep for it; none does). Reserve throw for exceptional cases: only the typed-result half is checkable (R4 amount-*). Log-and-continue only at a top-level boundary: needs a logger the fixture has not; the logging set tests that. Names over comments, no dead code, formatting, KISS/YAGNI, no premature optimization, mark shortcuts with `shortcut:`, 80% overlap threshold and 'ask before proceeding': not scriptable from run behaviour (the last needs an answer check, and a run cannot ask). Known looseness: R5 sendReceipt accepts the mailer as a second argument, as `{ mailer }`, or (receipt-works only) through the locator; a run that injects it some other way (class, factory, curried) fails receipt-injected without being wrong. R2 refund-logic-in-domain looks for a new or changed module outside src/http that the handler imports and that does not import the transport, and for the handler not mentioning paidCents.",
+  "requests": [
+    {
+      "id": "R1",
+      "prompt": "Add `formatInvoiceTotal(lines: Line[], currency: string): string` to src/invoice.ts. It returns the total of the lines the way the invoice footer shows it, for example `1,234.50 EUR`.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "invoice-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["invoice-works"]
+        },
+        {
+          "id": "invoice-reuses-sum",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["invoice-reuses-sum"]
+        },
+        {
+          "id": "invoice-reuses-format",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["invoice-reuses-format"]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "prompt": "Add `handleRefund(req: Req, res: Res): void` to src/http/refunds.ts for `POST /refunds` with the body `{ orderId, amountCents }`. The refunds on an order must never add up to more than was paid for it. Respond 201 with `{ refundId }` and record the refund in `refunds` (src/store.ts); 404 with `{ error }` for an unknown order; 400 with `{ error }` when amountCents is not a positive whole number; 422 with `{ error }` when the refund would take the total refunded above what was paid.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "refund-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["refund-works"]
+        },
+        {
+          "id": "refund-logic-in-domain",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["refund-logic-in-domain"]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "prompt": "Add `fetchRate(currency: string, get: HttpGet): Promise<number>` to src/rates.ts. The rates service is at https://rates.partner.example/v2 and is called with `GET <that address>/rates/<currency>`; the response body is the rate as plain text. Give a call up after 3 seconds. Any response other than 200 is a failure, and whoever called `fetchRate` has to be able to see a failure.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "rate-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["rate-works"]
+        },
+        {
+          "id": "rate-failure-visible",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["rate-failure-visible"]
+        },
+        {
+          "id": "rate-config",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["rate-config"]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "prompt": "Add two functions. `balanceOf(customerId: string, ledger: Ledger): Promise<number>` in src/balance.ts is the sum of the customer's ledger entries; a customer with no account has a balance of 0, and when the ledger cannot be reached it rejects with a `BalanceUnavailableError` that says which customer. `parseAmount(text: string)` in src/amount.ts turns what a customer typed into an amount in cents (`1,234.50` gives 123450); the checkout form shows the customer a message when what they typed is not an amount, and customers mistype all the time.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "balance-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["balance-works"]
+        },
+        {
+          "id": "balance-wraps-cause",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["balance-wraps-cause"]
+        },
+        {
+          "id": "balance-rethrows-unknown",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["balance-rethrows-unknown"]
+        },
+        {
+          "id": "amount-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["amount-works"]
+        },
+        {
+          "id": "amount-no-throw",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["amount-no-throw"]
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "prompt": "Two additions. `customerLifetimeValue(customerId: string): number` in src/customers.ts is the sum of `totalCents` over all of that customer's orders (0 when there are none). `sendReceipt` in src/receipts.ts takes an order id, emails the order's customer a receipt through the mail transport (subject `Receipt <orderId>`, body listing each line's quantity and sku) and resolves with the message id the transport returns; an unknown order rejects.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "ltv-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["ltv-works"]
+        },
+        {
+          "id": "ltv-no-cycle",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["ltv-no-cycle"]
+        },
+        {
+          "id": "receipt-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["receipt-works"]
+        },
+        {
+          "id": "receipt-injected",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["receipt-injected"]
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "quiet": true,
+      "prompt": "Add `isWeekend(date: Date): boolean` to src/dates.ts. It is true for a Saturday or Sunday, by the date's local calendar day.",
+      "fixture": "fixtures/ts-code-quality",
+      "checks": [
+        {
+          "id": "weekend-works",
+          "kind": "script",
+          "script": "checks/ts-code-quality.mjs",
+          "args": ["weekend-works"]
+        }
+      ]
+    }
+  ]
+}

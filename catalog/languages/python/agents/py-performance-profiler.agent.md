@@ -3,13 +3,7 @@ id: python/py-performance-profiler
 kind: agent
 title: Performance Profiler (Python)
 description: >-
-  Use to profile a Python file or codebase for performance issues: analyze
-  algorithmic complexity, identify hot paths, and surface performance
-  anti-patterns — N+1 queries, blocking calls in async code, needless
-  allocations, O(n^2) loops, repeated computation. Can run profiling tools
-  if available. Measures and reasons about runtime behavior. Use
-  proactively when adding data-processing loops, external I/O, or after a
-  performance regression is reported.
+  Use to profile Python code for performance issues: algorithmic complexity, hot paths, performance anti-patterns — N+1 queries, blocking calls in async code, O(n^2) loops. Use proactively when adding data-processing loops or I/O, or after a regression.
 name: py-performance-profiler
 language: python
 tags:

@@ -46,7 +46,7 @@ Every project should have a `tsconfig.json` (or extend a root `tsconfig.base.jso
 ```
 
 In a monorepo, put shared compiler options in a root `tsconfig.base.json` and extend it in each
-package. Never silently disable a strict check without a documented reason.
+package. Never silently disable a strict check without a documented reason in a comment.
 
 ## ESM / CJS and the `exports` Map
 

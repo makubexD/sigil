@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `ts-code-quality`, `ts-project-layout` and `ts-dependencies` are cut to the lines the baseline screens did not show the model
-  already follows (#226): the error-handling slot of `ts-code-quality`, and most of the other two (5.6 to 2.6 KB and 4.0 to 1.9 KB).
+  already follows (#226): the error-handling slot of `ts-code-quality`, and most of the other two (5.6 to 2.7 KB and 4.0 to 1.9 KB).
   Kept: what changed behaviour, and what no request tests.
 - `sigil delete` (alias `remove`) now says in its help that it deletes from the catalog source, not from a project; `sigil uninstall`
   removes an install. A plan step had named `sigil remove` for the second.

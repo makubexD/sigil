@@ -1,7 +1,7 @@
 {
   "typescript": {
     "bytes": 9919,
-    "reason": "ts-project-layout keeps strict, declaration and the never-disable line; ts-code-quality keeps the TSDoc clause (#226 review)"
+    "reason": "ts-code-quality keeps the TSDoc clause (#226 review)"
   },
   "angular": {
     "bytes": 14445,

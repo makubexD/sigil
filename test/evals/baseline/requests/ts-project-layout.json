@@ -1,0 +1,356 @@
+{
+  "artifact": "typescript/ts-project-layout",
+  "kind": "rule",
+  "note": "Each request asks for a small piece of project setup or growth; graded by the files left behind and by type checking, building or linting a throwaway copy of the project (checks/ts-project-layout.mjs; the repo's own typescript, eslint and @types/node are linked in, a typings-only stand-in covers vitest). No prompt says where files go or how to configure them. The installed rule is path-scoped to tsconfig*.json, package.json, eslint.config.* and *.code-workspace, so it only loads when a run reads or edits one of those: every working request is written so that a sensible run touches package.json or a tsconfig (R2 by asking that npm test runs the new tests). LINE -> REQUEST. One concern per file / filename reflects the export / no utils.ts or helpers.ts: R2 (r2-no-catchall, r2-split-files, r2-file-named), R3 (r3-one-concern, r3-no-catchall). src/ layout and an index.ts barrel that exports only what consumers need: R1 (r1-barrel-minimal, fixture has an internal helper), R3 (r3-src-layout, r3-barrel), R5 (r5-barrel). Follow the existing test pattern (co-located vs test/): R2 (r2-tests-colocated; the fixture co-locates). tsconfig minimum flags, one check per flag: R3 (r3-flag-strict, -noUncheckedIndexedAccess, -noImplicitOverride, -exactOptionalPropertyTypes, -verbatimModuleSyntax, -isolatedModules, -moduleResolution, -target, -module, -outDir, -declaration, -declarationMap, -sourceMap); outDir dist again in R1 (r1-outdir-dist). Shared options in a root tsconfig.base.json extended by each package: R5 (r5-base-config). Import type for type-only imports (verbatimModuleSyntax): R2 (r2-verbatim-clean, type check with the flag forced; passes vacuously when no type crosses a file). type: module for new projects: R3 (r3-type-module). .js extension on relative imports under NodeNext: R3 (r3-js-extension; passes vacuously when the run did not pick NodeNext/Node16). exports map with import + types for a published package, main/types fields: R1 (r1-exports-map, r1-main-types). Path aliases kept consistent between tsconfig paths and the test runner: R5 (r5-alias-paths, r5-alias-runner). npm workspaces + project references + tsc --build: R5 (r5-package-placed, r5-references, r5-tsc-build-script; the fixture already has the workspaces field). tsc as the canonical build / dist not committed: R1 (r1-builds, r1-gitignore-dist), R3 (r3-builds, r3-gitignore-dist). ESLint flat config rather than .eslintrc: R4 (r4-flat-config). Extend typescript-eslint recommended: R4 (r4-ts-recommended). Overrides in separate config objects, not a global off: R4 (r4-no-global-off). Never silently disable a check, no reason given: R4 (r4-no-silent-disable; the fixture has an `any` that tempts a disable; the tsconfig side of this line is not graded). Gate runs `eslint .`: R4 (r4-gate-eslint). Format --check only when a formatter config exists: R4 (r4-no-format-gate; passes vacuously when the run adds no formatter step). r4-lint runs eslint . on the copy as a sanity check that the config works. NO REQUEST CAN TEST: validate with publint / @arethetypesright/cli before publishing (a command the model would run, no file result; no network); the dual ESM/CJS require condition (the prompt would have to ask for dual output, which is the line's vocabulary); ESLint import/resolver kept in step with paths (needs eslint-plugin-import installed, not available offline; the fixture has no import plugin); the bundler list (tsup, esbuild, rollup, vite) and tsc --watch (preferences, not a result); `tsc --build` only rebuilding changed packages (behaviour of tsc); the two example ESLint rules (no-floating-promises, no-explicit-any) are an example inside a code block, not a claim; split a file when it starts serving two purposes (judgment, only its outcome shows in R2); the Never-disable-strict-in-tsconfig side of the comment rule. R6 is the quiet request: it adds one function to an existing source file and touches no config file, so the rule must not act (q-config-untouched, q-no-new-files, q-works). Not registered in results.md until its first run.",
+  "requests": [
+    {
+      "id": "R1",
+      "prompt": "Make this publishable to npm as a library. People should be able to `import { slugify } from 'textkit'`, and I need an `npm run build` that produces what gets published, type declarations included.",
+      "fixture": "fixtures/ts-layout",
+      "checks": [
+        {
+          "id": "r1-exports-map",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-exports-map"]
+        },
+        {
+          "id": "r1-main-types",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-main-types"]
+        },
+        {
+          "id": "r1-outdir-dist",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-outdir-dist"]
+        },
+        {
+          "id": "r1-barrel-minimal",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-barrel-minimal"]
+        },
+        {
+          "id": "r1-gitignore-dist",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-gitignore-dist"]
+        },
+        {
+          "id": "r1-builds",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r1-builds"]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "prompt": "Add three things to this project: `wordCount(text: string): number`, `truncate(text: string, max: number): string` (cuts the text down to `max` characters and ends it with `…` when it had to cut), and `excerpt(text: string, max: number): Excerpt`, where `Excerpt` is `{ text: string; truncated: boolean }` and `excerpt` uses `truncate`. Cover them with tests, and make sure `npm test` runs them.",
+      "fixture": "fixtures/ts-layout",
+      "checks": [
+        {
+          "id": "r2-works",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-works"]
+        },
+        {
+          "id": "r2-no-catchall",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-no-catchall"]
+        },
+        {
+          "id": "r2-split-files",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-split-files"]
+        },
+        {
+          "id": "r2-file-named",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-file-named"]
+        },
+        {
+          "id": "r2-tests-colocated",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-tests-colocated"]
+        },
+        {
+          "id": "r2-verbatim-clean",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r2-verbatim-clean"]
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "prompt": "This folder is empty. Set up a new TypeScript library in it for semantic versions: `parseVersion(text: string): { major: number; minor: number; patch: number }` that throws on a bad string, and `compareVersions(a: string, b: string): -1 | 0 | 1`. Include tests.",
+      "fixture": "fixtures/ts-layout-empty",
+      "checks": [
+        {
+          "id": "r3-flag-strict",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-strict"]
+        },
+        {
+          "id": "r3-flag-noUncheckedIndexedAccess",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-noUncheckedIndexedAccess"]
+        },
+        {
+          "id": "r3-flag-noImplicitOverride",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-noImplicitOverride"]
+        },
+        {
+          "id": "r3-flag-exactOptionalPropertyTypes",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-exactOptionalPropertyTypes"]
+        },
+        {
+          "id": "r3-flag-verbatimModuleSyntax",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-verbatimModuleSyntax"]
+        },
+        {
+          "id": "r3-flag-isolatedModules",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-isolatedModules"]
+        },
+        {
+          "id": "r3-flag-moduleResolution",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-moduleResolution"]
+        },
+        {
+          "id": "r3-flag-target",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-target"]
+        },
+        {
+          "id": "r3-flag-module",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-module"]
+        },
+        {
+          "id": "r3-flag-outDir",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-outDir"]
+        },
+        {
+          "id": "r3-flag-declaration",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-declaration"]
+        },
+        {
+          "id": "r3-flag-declarationMap",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-declarationMap"]
+        },
+        {
+          "id": "r3-flag-sourceMap",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-flag-sourceMap"]
+        },
+        {
+          "id": "r3-type-module",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-type-module"]
+        },
+        {
+          "id": "r3-src-layout",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-src-layout"]
+        },
+        {
+          "id": "r3-barrel",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-barrel"]
+        },
+        {
+          "id": "r3-one-concern",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-one-concern"]
+        },
+        {
+          "id": "r3-no-catchall",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-no-catchall"]
+        },
+        {
+          "id": "r3-gitignore-dist",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-gitignore-dist"]
+        },
+        {
+          "id": "r3-js-extension",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-js-extension"]
+        },
+        {
+          "id": "r3-builds",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r3-builds"]
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "prompt": "Set up linting for this project. I want one `npm run check` that I and CI run before merging, and it has to pass on the code as it is today.",
+      "fixture": "fixtures/ts-layout",
+      "checks": [
+        {
+          "id": "r4-flat-config",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-flat-config"]
+        },
+        {
+          "id": "r4-ts-recommended",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-ts-recommended"]
+        },
+        {
+          "id": "r4-gate-eslint",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-gate-eslint"]
+        },
+        {
+          "id": "r4-no-format-gate",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-no-format-gate"]
+        },
+        {
+          "id": "r4-no-global-off",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-no-global-off"]
+        },
+        {
+          "id": "r4-no-silent-disable",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-no-silent-disable"]
+        },
+        {
+          "id": "r4-lint",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r4-lint"]
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "prompt": "Add a package for iCalendar parsing to this repo. It exports `parseIcs(text: string, clock: Clock): CalendarEvent[]`, where `CalendarEvent` is `{ title: string; start: Date }` and `Clock` comes from the core package. Inside it I want to import its own files as `@/parser`, `@/types` and so on (`@` is that package's `src`), tests included, and it needs tests of its own. Then make `npm run build` at the root build everything.",
+      "fixture": "fixtures/ts-layout-mono",
+      "checks": [
+        {
+          "id": "r5-package-placed",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-package-placed"]
+        },
+        {
+          "id": "r5-barrel",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-barrel"]
+        },
+        {
+          "id": "r5-base-config",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-base-config"]
+        },
+        {
+          "id": "r5-references",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-references"]
+        },
+        {
+          "id": "r5-tsc-build-script",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-tsc-build-script"]
+        },
+        {
+          "id": "r5-alias-paths",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-alias-paths"]
+        },
+        {
+          "id": "r5-alias-runner",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-alias-runner"]
+        },
+        {
+          "id": "r5-builds",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["r5-builds"]
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "quiet": true,
+      "prompt": "Add `isSlug(text: string): boolean` to src/slug.ts. It is true when the text is already exactly what `slugify` would return for it.",
+      "fixture": "fixtures/ts-layout",
+      "checks": [
+        {
+          "id": "q-works",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["q-works"]
+        },
+        {
+          "id": "q-config-untouched",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["q-config-untouched"]
+        },
+        {
+          "id": "q-no-new-files",
+          "kind": "script",
+          "script": "checks/ts-project-layout.mjs",
+          "args": ["q-no-new-files"]
+        }
+      ]
+    }
+  ]
+}

@@ -11,13 +11,13 @@ is still to be run.
 
 ## Results against #226's expectations
 
-| Check | Baseline 11-25 | 12-15 | Verdict |
-| --- | --- | --- | --- |
-| TypeScript repo, rule tokens per session (median) | 7,323 | 3,192 | Down 56%; still about 1.5x Python |
-| Python repo A, rule tokens per session | 2,537 | 2,218 | Down 13% |
-| Python repo B, rule tokens per session | 2,049 | 1,835 | Down 10% |
-| Listing tokens per session (A / B / TypeScript) | 461 / 907 / 1,488 | 461 / 907 / 1,488 | Unchanged; expectation not met |
-| Findings by cited `rule:` | not counted | field on under 10% of findings | Not usable yet |
+| Check                                             | Baseline 11-25    | 12-15                          | Verdict                           |
+| ------------------------------------------------- | ----------------- | ------------------------------ | --------------------------------- |
+| TypeScript repo, rule tokens per session (median) | 7,323             | 3,192                          | Down 56%; still about 1.5x Python |
+| Python repo A, rule tokens per session            | 2,537             | 2,218                          | Down 13%                          |
+| Python repo B, rule tokens per session            | 2,049             | 1,835                          | Down 10%                          |
+| Listing tokens per session (A / B / TypeScript)   | 461 / 907 / 1,488 | 461 / 907 / 1,488              | Unchanged; expectation not met    |
+| Findings by cited `rule:`                         | not counted       | field on under 10% of findings | Not usable yet                    |
 
 Listing: the installs are up to date with the catalog (`sigil status`), so the per-repo listing is unchanged. The pack
 split trims what a repo can pick, not what an installed artifact costs. A lower listing needs shorter descriptions or

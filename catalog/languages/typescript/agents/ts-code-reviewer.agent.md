@@ -112,6 +112,8 @@ If absent, skip and note "formatter not configured".
 
 Record exit codes and include any error output verbatim.
 
+- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
+
 ## 5. Output
 
 Return a structured markdown report. Make no edits, writes, or git commands.

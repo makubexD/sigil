@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Python and TypeScript code reviewers and security auditors say how to work under the bash guard (#283): scratch files
+  only in Claude Code's temp folder, with a literal absolute path, and no inline code (`python -c`, `node -e`).
 - The add-package skills follow the repo's lockfile instead of assuming npm (#217). `ts-add-package`, `ng-add-package`, `ts-npm`
   and `ng-npm` now say to use the tool the lockfile names (`bun.lock`, `pnpm-lock.yaml`, `yarn.lock`) and never to run
   `npm install` there; `react-add-package`, which already detected pnpm and Yarn, also detects Bun. In a Bun project,

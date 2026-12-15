@@ -102,6 +102,8 @@ ruff check --select S . 2>&1   # bandit-equivalent ruleset, if enabled
 bandit -r src/ 2>&1            # if bandit is configured separately
 ```
 
+- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
+
 ## 5. Output
 
 ```

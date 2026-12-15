@@ -20,7 +20,7 @@
     "reason": "first recorded listing size (#224)"
   },
   "typescript": {
-    "bytes": 5611,
-    "reason": "new-project and add-project skills are user-invoked only (#215)"
+    "bytes": 5016,
+    "reason": "TypeScript reviewer, auditor and architecture descriptions cut to the 300 B budget (#226)"
   }
 }

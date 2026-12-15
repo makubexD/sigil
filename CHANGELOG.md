@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The TypeScript code reviewer, security auditor and architecture reviewer descriptions fit the 300 B listing budget (#226);
+  the listing baseline drops from 5611 B to 5016 B and the agent-dispatch probe still picks the right agent 24 of 24.
 - The Python and TypeScript code reviewers and security auditors say how to work under the bash guard (#283): scratch files
   only in Claude Code's temp folder, with a literal absolute path, and no inline code (`python -c`, `node -e`).
 - The add-package skills follow the repo's lockfile instead of assuming npm (#217). `ts-add-package`, `ng-add-package`, `ts-npm`

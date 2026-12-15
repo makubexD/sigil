@@ -3,11 +3,7 @@ id: typescript/ts-security-auditor
 kind: agent
 title: Security Auditor (TypeScript)
 description: >-
-  Use to conduct a deep, codebase-wide security audit of a TypeScript/Node.js project and produce a prioritized remediation
-  report. Makes no edits (Bash is read-only by instruction, not sandboxed). Sweeps the entire
-  codebase for threat-surface issues: hardcoded secrets, injection, prototype pollution, unsafe
-  deserialization, and dependency CVEs. Use proactively before releases, when adding
-  authentication or external I/O, or when handling sensitive data.
+  Use for a codebase-wide security audit of a TypeScript/Node.js project, with a remediation report: hardcoded secrets, injection, prototype pollution, unsafe deserialization, dependency CVEs. Makes no edits. Use proactively before releases or when adding auth or external I/O.
 name: ts-security-auditor
 language: typescript
 tags:

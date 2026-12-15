@@ -1,7 +1,7 @@
 {
   "typescript": {
-    "bytes": 10387,
-    "reason": "ts-security, ts-async and ts-logging cut to the lines the baseline screens did not show the model already follows (#225)"
+    "bytes": 9880,
+    "reason": "ts-code-quality, ts-project-layout and ts-dependencies cut to the lines the baseline screens did not show the model already follows (#226)"
   },
   "angular": {
     "bytes": 14445,

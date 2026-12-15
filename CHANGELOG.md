@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ts-code-quality`, `ts-project-layout` and `ts-dependencies` are cut to the lines the baseline screens did not show the model
   already follows (#226): the error-handling slot of `ts-code-quality`, and most of the other two (5.6 to 2.6 KB and 4.0 to 1.9 KB).
   Kept: what changed behaviour, and what no request tests.
+- `sigil delete` (alias `remove`) now says in its help that it deletes from the catalog source, not from a project; `sigil uninstall`
+  removes an install. A plan step had named `sigil remove` for the second.
+- The other Python and TypeScript agent descriptions fit the 300 B listing budget (#226): the listing drops from 5,219 to 4,094 B for
+  Python and from 5,611 to 4,417 B for TypeScript.
 - The TypeScript code reviewer, security auditor and architecture reviewer descriptions fit the 300 B listing budget (#226);
   the listing baseline drops from 5611 B to 5016 B and the agent-dispatch probe still picks the right agent 24 of 24.
 - The Python and TypeScript code reviewers and security auditors say how to work under the bash guard (#283): scratch files

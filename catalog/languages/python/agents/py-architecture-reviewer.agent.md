@@ -3,12 +3,7 @@ id: python/py-architecture-reviewer
 kind: agent
 title: Architecture Reviewer (Python)
 description: >-
-  Use to review the structural and design-level health of a Python codebase — package coupling,
-  layering, circular imports, and SOLID adherence at package scale — or to propose a project
-  structure for a brand-new FastAPI/Django service before code exists. Makes no edits (Bash is
-  read-only by instruction, not sandboxed); returns a prioritized findings report or a proposed
-  structure. Use proactively when adding new packages, designing a new service's layout, choosing
-  between frameworks, refactoring boundaries, or when the codebase feels tangled.
+  Use to review the structural and design-level health of a Python codebase — package coupling, layering, circular imports, SOLID — or to propose a structure for a new FastAPI/Django service. Makes no edits. Use proactively when adding packages or refactoring boundaries.
 name: py-architecture-reviewer
 language: python
 tags:

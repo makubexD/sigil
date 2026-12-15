@@ -3,12 +3,7 @@ id: typescript/ts-performance-profiler
 kind: agent
 title: Performance Profiler (TypeScript)
 description: >-
-  Use to profile a TypeScript/Node.js file or codebase for performance issues: analyze algorithmic
-  complexity, identify hot paths, and surface performance anti-patterns — N+1
-  queries, blocking the event loop, needless allocations, O(n²) loops, repeated
-  computation. Can run profiling tools if available. Measures and reasons about
-  runtime behavior. Use proactively when adding data-processing loops, external
-  I/O, or after a performance regression is reported.
+  Use to profile TypeScript/Node.js code for performance issues: algorithmic complexity, hot paths, performance anti-patterns — N+1 queries, blocking the event loop, O(n²) loops. Use proactively when adding data-processing loops or I/O, or after a regression.
 name: ts-performance-profiler
 language: typescript
 tags:

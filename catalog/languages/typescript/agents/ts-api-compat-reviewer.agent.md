@@ -3,12 +3,7 @@ id: typescript/ts-api-compat-reviewer
 kind: agent
 title: API Compatibility Reviewer (TypeScript)
 description: >-
-  Use to review whether bumping a package's major version, or any other change, will break
-  downstream consumers — public API and type-surface compatibility for published npm packages
-  before a release. Makes no edits (Bash is read-only by instruction, not sandboxed); returns a
-  Breaking/Behavioral/Compatible tiered report with a SemVer recommendation. Specializes in what
-  callers see: exported types, the exports map, and runtime-behavioral contracts. Use before any
-  release that could affect downstream consumers (TypeScript).
+  Use to review whether a major-version bump or other change will break downstream consumers — public API compatibility of published TypeScript npm packages. Makes no edits; returns a Breaking/Behavioral/Compatible report with a SemVer recommendation. Use before release.
 name: ts-api-compat-reviewer
 language: typescript
 tags:

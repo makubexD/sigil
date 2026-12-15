@@ -3,11 +3,7 @@ id: python/py-security-auditor
 kind: agent
 title: Security Auditor (Python)
 description: >-
-  Use to conduct a deep, codebase-wide security audit of a Python codebase and produce a prioritized remediation
-  report. Makes no edits (Bash is read-only by instruction, not sandboxed). Sweeps the entire
-  codebase for threat-surface issues: hardcoded secrets, injection, unsafe deserialization
-  (pickle/yaml), and PyPI CVEs. Use proactively before releases, when adding authentication or
-  external I/O, or when handling sensitive data.
+  Use for a codebase-wide security audit of a Python codebase, with a remediation report: hardcoded secrets, injection, unsafe deserialization (pickle/yaml), PyPI CVEs. Makes no edits. Use proactively before releases or when adding auth or external I/O.
 name: py-security-auditor
 language: python
 tags:

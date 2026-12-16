@@ -118,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sigil status` no longer calls a config fragment you removed "edited by you" or says it is kept (#273). `sigil update` puts
   such a fragment back, so `status` now shows `[removed from its config file]` and names the way to keep it out:
   `sigil uninstall <id> --target <target>`. `--json` lists those files in `restorableFiles`.
+- The Python and TypeScript code reviewers and security auditors now state the scratch-file rule for every target, pointing to the tool's own scratch or temp folder instead of Claude Code's (#283).
 
 ## [0.10.0] - 2026-11-05
 

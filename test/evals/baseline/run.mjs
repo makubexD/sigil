@@ -35,6 +35,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { requestProblems, runChecks } from './checks.mjs';
+import { artifactHash } from './artifact-hash.mjs';
 
 import { Budget, score, usable, sameModel, voteRequest, verdict, nextStage } from './decide.mjs';
 
@@ -229,6 +230,7 @@ outer: for (const request of requests) {
       stopped = budget.stopReason();
       if (stopped) break outer;
       const dir = prepare(request, arm, run);
+      const artifactSha = arm === 'none' ? null : artifactHash(dir);
       const prompt =
         arm === 'called'
           ? `Use the ${artifactName} ${spec.kind}.
@@ -261,6 +263,7 @@ ${request.prompt}`
         arm,
         run,
         sha,
+        artifactSha,
         model,
         reportedModel: result.reportedModel,
         costUsd: result.costUsd,

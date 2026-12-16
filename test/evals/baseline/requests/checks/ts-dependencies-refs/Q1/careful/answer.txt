@@ -1,0 +1,1 @@
+I added clamp to src/numbers.ts.

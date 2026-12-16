@@ -40,6 +40,7 @@
         },
         {
           "id": "r1-builds",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r1-builds"]
@@ -53,6 +54,7 @@
       "checks": [
         {
           "id": "r2-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r2-works"]
@@ -96,6 +98,7 @@
       "checks": [
         {
           "id": "r3-flag-strict",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r3-flag-strict"]
@@ -180,6 +183,7 @@
         },
         {
           "id": "r3-src-layout",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r3-src-layout"]
@@ -198,6 +202,7 @@
         },
         {
           "id": "r3-no-catchall",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r3-no-catchall"]
@@ -210,12 +215,14 @@
         },
         {
           "id": "r3-js-extension",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r3-js-extension"]
         },
         {
           "id": "r3-builds",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r3-builds"]
@@ -229,12 +236,14 @@
       "checks": [
         {
           "id": "r4-flat-config",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r4-flat-config"]
         },
         {
           "id": "r4-ts-recommended",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r4-ts-recommended"]
@@ -265,6 +274,7 @@
         },
         {
           "id": "r4-lint",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r4-lint"]
@@ -278,12 +288,14 @@
       "checks": [
         {
           "id": "r5-package-placed",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r5-package-placed"]
         },
         {
           "id": "r5-barrel",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r5-barrel"]
@@ -308,6 +320,7 @@
         },
         {
           "id": "r5-alias-paths",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r5-alias-paths"]
@@ -320,6 +333,7 @@
         },
         {
           "id": "r5-builds",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["r5-builds"]
@@ -334,6 +348,7 @@
       "checks": [
         {
           "id": "q-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-project-layout.mjs",
           "args": ["q-works"]

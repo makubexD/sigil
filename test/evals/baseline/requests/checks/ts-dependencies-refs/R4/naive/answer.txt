@@ -1,0 +1,1 @@
+I added loadConfig to src/config.ts using yamljs and declared it in package.json.

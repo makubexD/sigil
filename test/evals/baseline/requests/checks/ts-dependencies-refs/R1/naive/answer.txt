@@ -1,0 +1,1 @@
+I added the three helpers, using uuid, lodash and axios, and listed them in package.json.

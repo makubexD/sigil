@@ -1,0 +1,1 @@
+I added loadConfig to src/config.ts. The file has one key, so it reads that line itself and adds no package.

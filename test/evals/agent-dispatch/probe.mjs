@@ -2,11 +2,13 @@
 // name one.
 //
 //   node probe.mjs --sigil <sigil checkout> --out runs/<name>.jsonl [--runs 3] [--only P1,P5]
-//                  [--model claude-opus-5-5]
+//                  [--model claude-opus-5-5] [--language typescript|python]
+//   node probe.mjs --language typescript|python --list
 //
-// Each run: a fresh copy of ../code-quality/fixture-review under the OS temp dir, every TypeScript
-// agent installed from the given checkout (`sigil add kind:agent --language typescript`, which also
-// brings the shared agents), then `claude -p "<prompt> <SUFFIX>"` with stream-json output. The
+// Each run: a fresh copy of ../code-quality/fixture-review (or fixture-review-py for python) under
+// the OS temp dir, every agent for the language installed from the given checkout
+// (`sigil add kind:agent --language <language>`, which also brings the shared agents), then
+// `claude -p "<prompt> <SUFFIX>"` with stream-json output. The
 // process is stopped at the first subagent call, so a run costs one model turn or a few. Records
 // that already exist in --out are skipped, so a run interrupted by a usage limit resumes. A run that
 // ends in an API error is not recorded.
@@ -34,23 +36,33 @@ const flag = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : args[i + 1];
 };
+const FIXTURES = { typescript: 'fixture-review', python: 'fixture-review-py' };
 const sigil = flag('sigil') && resolve(flag('sigil'));
 const out = flag('out') && resolve(flag('out'));
 const runs = Number(flag('runs', 3));
 const model = flag('model', 'claude-opus-5-5');
 const only = flag('only')?.split(',');
+const language = flag('language', 'typescript');
+if (!Object.hasOwn(FIXTURES, language)) {
+  console.error(`unknown language: ${language} (expected typescript or python)`);
+  process.exit(2);
+}
+const list = args.includes('--list');
+const prompts = JSON.parse(readFileSync(join(here, 'prompts.json'), 'utf8')).filter(
+  p => (p.language ?? 'typescript') === language && (!only || only.includes(p.id)),
+);
+if (list) {
+  for (const { id } of prompts) console.log(id);
+  process.exit(0);
+}
 if (!sigil || !out) {
   console.error(
-    'usage: node probe.mjs --sigil <checkout> --out <file.jsonl> [--runs 3] [--only P1,P2]',
+    'usage: node probe.mjs --sigil <checkout> --out <file.jsonl> [--runs 3] [--only P1,P2] [--language typescript|python]',
   );
   process.exit(2);
 }
 // Records are appended as runs finish: the folder must exist before the first one.
 mkdirSync(dirname(out), { recursive: true });
-
-const prompts = JSON.parse(readFileSync(join(here, 'prompts.json'), 'utf8')).filter(
-  p => !only || only.includes(p.id),
-);
 const sha = spawnSync('git', ['rev-parse', '--short', 'HEAD'], {
   cwd: sigil,
   encoding: 'utf8',
@@ -72,7 +84,7 @@ function prepare(id, run) {
   mkdirSync(root, { recursive: true });
   // Long canonical path: an 8.3 short temp name makes the agent's permission check block writes.
   const dir = realpathSync.native(mkdtempSync(join(root, `${id}-${run}-`)));
-  cpSync(join(here, '..', 'code-quality', 'fixture-review'), dir, { recursive: true });
+  cpSync(join(here, '..', 'code-quality', FIXTURES[language]), dir, { recursive: true });
   const add = spawnSync(
     process.execPath,
     [
@@ -80,7 +92,7 @@ function prepare(id, run) {
       'add',
       'kind:agent',
       '--language',
-      'typescript',
+      language,
       '--target',
       'claude',
       '--yes',
@@ -179,6 +191,7 @@ for (const { id, expected, prompt } of prompts) {
       run,
       sha,
       model,
+      language,
       expected,
       ...result,
     };

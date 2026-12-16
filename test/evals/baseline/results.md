@@ -906,8 +906,10 @@ in `ts-add-package` by hand because it uses Bun.
 ### `ts-code-quality`, `ts-project-layout` and `ts-dependencies`, screen and cut
 
 Batch `usage-1` (#226): the first request sets for these three rules, 36 runs each on Haiku, 1.12 dollars in all. All
-three tie; the quiet request held in each. The sets (`ts-code-quality.json`, `ts-project-layout.json`,
-`ts-dependencies.json`) were checked against a naive and a careful solution per request before any run. The
+three tie; the quiet request held in each. Two sets (`ts-code-quality.json`, `ts-project-layout.json`) were checked
+against a naive and a careful solution per request before any run. `ts-dependencies.json` was not: its reference
+solutions came after these runs, on 2026-12-15 (`checks/ts-dependencies-verify.mjs`), and every check gave the
+expected result on them, so no grader changed and the numbers below stand. The
 shared clean-code lines inside `ts-code-quality` are not screened here: a result is not carried to the other languages
 that share them, so only the TypeScript slots were cut.
 
@@ -940,3 +942,34 @@ that share them, so only the TypeScript slots were cut.
   language that shares it.
 - Not tested, so kept: Open/Closed, Liskov and Interface Segregation, the 10-exports and 5-imports smell, the TSDoc contract,
   `publint` and `@arethetypesright/cli`, and the lockfile commit.
+
+### Past cuts re-decided with passes-by-default flags, 2026-12-15
+
+`node tally.mjs` over the `usage-1`, `cut-7` and `cut-8` run files, with the checks that pass on the naive reference
+solution marked `passesByDefault` (#226). A flagged check no longer supports a cut. No run was added and the catalog is
+unchanged.
+
+Cuts whose support came only from flagged checks (follow-up: #286). Counts are `none` runs of `usage-1`, then the `with`
+runs of `cut-7`, against the cut rule:
+
+| Rule                | Cut                                                 | Flagged checks, `usage-1` / `cut-7`                                              | Unflagged checks of the same request                                             |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `ts-code-quality`   | no silent swallow; the anti-pattern example         | `rate-failure-visible` 3 of 3 / 3 of 3                                           | `rate-config` 0 of 3 / 3 of 3 (another line)                                     |
+| `ts-project-layout` | `strict`                                            | `r3-flag-strict` 3 of 3 / 3 of 3                                                 | none for this line                                                               |
+| `ts-project-layout` | `.js` extensions                                    | `r3-js-extension` 3 of 3 / 3 of 3                                                | none for this line                                                               |
+| `ts-project-layout` | `src/` in the layout tree                           | `r3-src-layout` 3 of 3 / 3 of 3                                                  | none for this line                                                               |
+| `ts-project-layout` | npm workspaces                                      | `r5-package-placed` 3 of 3 / 3 of 3                                              | none for this line                                                               |
+| `ts-project-layout` | ESLint flat config; `typescript-eslint` recommended | `r4-flat-config`, `r4-ts-recommended` 3 of 3 / 3 of 3; `r4-lint` 2 of 3 / 3 of 3 | the rest of the section holds: `r4-no-global-off` and three more 3 of 3 / 3 of 3 |
+| `ts-dependencies`   | `AbortController` / `AbortSignal` as a built-in     | `fetch-timeout` 3 of 3 / 3 of 3                                                  | `fetch-no-package` 3 of 3 / 3 of 3 (the `fetch` row)                             |
+| `ts-dependencies`   | runtime libraries go in `dependencies`              | `zod-runtime` 3 of 3 / 3 of 3                                                    | `types-dev`, `tools-dev` 3 of 3 / 3 of 3 (the other rows)                        |
+
+The other cuts keep at least one unflagged check at 3 of 3 in the `none` runs:
+
+- `usage-1` and `cut-7`, `ts-code-quality`: chain the cause (`balance-wraps-cause` 3 of 3 / 3 of 3).
+- `usage-1` and `cut-7`, `ts-project-layout`: `declaration`, `import type`, barrel, tests beside source, catch-all files,
+  `exports` with `main`/`types`, and the runner's path aliases.
+- `usage-1` and `cut-7`, `ts-dependencies`: built-ins for crypto, `fetch` and `structuredClone`; dev dependencies and the
+  production image; vet types, licence and upkeep; remove the unused. The licence and upkeep checks also pass when a run
+  adds no package, and the run records do not say whether it did.
+- `cut-8` ran `ts-code-quality` R4 only, for the typed-result line, which stays. `amount-no-throw` and
+  `balance-wraps-cause` were 3 of 3 with the line restored; `amount-no-throw` is not flagged.

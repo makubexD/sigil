@@ -1,0 +1,1 @@
+I removed csv-stringify, moved zod to ^4.1.0, and ran npm run check: typecheck, lint and tests pass.

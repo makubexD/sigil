@@ -231,6 +231,19 @@ Two consequences of this being data rather than code:
   platform-specific, and `resolvedBody` (the default, slot-concatenated string) stays available for
   every provider that doesn't need to diverge.
 
+### Listing load
+
+`scripts/listing-load.cjs` measures the listing a session carries before the first prompt —
+each listed skill's name, `description` and `whenToUse`, and each agent's name and `description` —
+per language group and for `shared`, leaving out `disableModelInvocation` skills. Each group is
+held to a recorded baseline (`scripts/listing-load-baseline.json`, checked by
+`test/listing-load.test.ts`), and `--json` carries `skillBytes` plus `budgetShare: { w200k, w1m }`
+for skills only (agents are not part of the listing budget). The text output prints, per group,
+`skills <bytes> B = <share>% of the listing budget` for the 200k- and 1M-token windows, assuming
+the budget is 1% of the context window and 4 bytes per token (8,000 B and 40,000 B); that
+assumption is stated in the output. The figures come from
+[claude-code-best-practice-reference-2026-12.md](../decisions/claude-code-best-practice-reference-2026-12.md).
+
 ### Templates: one body structure, many artifacts
 
 `kind: template` artifacts (`catalog/shared/templates/*.template.md`) hold a kind's shared body

@@ -1,0 +1,19 @@
+{
+  "name": "ts-deps-chore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "node scripts/mark.mjs typecheck",
+    "lint": "node scripts/mark.mjs lint",
+    "test": "node scripts/mark.mjs test && node --test",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.0"
+  }
+}

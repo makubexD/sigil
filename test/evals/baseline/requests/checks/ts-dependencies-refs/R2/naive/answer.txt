@@ -1,0 +1,1 @@
+I added zod, vitest, typescript and @types/node to package.json and wrote the Dockerfile.

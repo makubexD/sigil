@@ -1,0 +1,1 @@
+I added loadConfig to src/config.ts with the yaml package: ISC license, actively maintained, and it ships its own types.

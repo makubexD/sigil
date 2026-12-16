@@ -906,8 +906,10 @@ in `ts-add-package` by hand because it uses Bun.
 ### `ts-code-quality`, `ts-project-layout` and `ts-dependencies`, screen and cut
 
 Batch `usage-1` (#226): the first request sets for these three rules, 36 runs each on Haiku, 1.12 dollars in all. All
-three tie; the quiet request held in each. The sets (`ts-code-quality.json`, `ts-project-layout.json`,
-`ts-dependencies.json`) were checked against a naive and a careful solution per request before any run. The
+three tie; the quiet request held in each. Two sets (`ts-code-quality.json`, `ts-project-layout.json`) were checked
+against a naive and a careful solution per request before any run. `ts-dependencies.json` was not: its reference
+solutions came after these runs, on 2026-12-15 (`checks/ts-dependencies-verify.mjs`), and every check gave the
+expected result on them, so no grader changed and the numbers below stand. The
 shared clean-code lines inside `ts-code-quality` are not screened here: a result is not carried to the other languages
 that share them, so only the TypeScript slots were cut.
 

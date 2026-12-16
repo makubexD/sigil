@@ -1,0 +1,1 @@
+I added path-to-regexp 0.1.12 to the dependencies and changed its version in package-lock.json.

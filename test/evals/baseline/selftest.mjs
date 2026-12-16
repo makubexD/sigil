@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CHECK_KINDS, requestProblems, runChecks } from './checks.mjs';
+import { artifactHash } from './artifact-hash.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 import {
@@ -178,6 +179,43 @@ try {
   assert.throws(() => runChecks([{ id: 'x', kind: 'nope' }], { dir: goodDir, answer: '' }));
 } finally {
   rmSync(root, { recursive: true, force: true });
+}
+
+// Artifact hash: fingerprints installed files on disk, ignoring the manifest itself.
+const hashDir = mkdtempSync(join(tmpdir(), 'sigil-baseline-hash-'));
+try {
+  const manifest = installedAt => ({
+    manifestVersion: 3,
+    entries: [
+      {
+        id: 'sum',
+        files: [
+          { path: '.claude/skills/sum/SKILL.md', sha256: 'not-the-disk-hash' },
+          { path: '.claude/skills/sum/extra.md', sha256: 'not-the-disk-hash' },
+        ],
+        installedAt,
+      },
+    ],
+  });
+  const writeManifest = installedAt => {
+    mkdirSync(join(hashDir, '.sigil'), { recursive: true });
+    writeFileSync(join(hashDir, '.sigil', 'manifest.json'), JSON.stringify(manifest(installedAt)));
+  };
+  mkdirSync(join(hashDir, '.claude', 'skills', 'sum'), { recursive: true });
+  writeFileSync(join(hashDir, '.claude', 'skills', 'sum', 'SKILL.md'), 'installed skill\n');
+  writeFileSync(join(hashDir, '.claude', 'skills', 'sum', 'extra.md'), 'extra\n');
+
+  writeManifest('2026-01-01T00:00:00.000Z');
+  const original = artifactHash(hashDir);
+  assert.match(original, /^[0-9a-f]{12}$/);
+  writeManifest('2026-12-15T00:00:00.000Z');
+  assert.equal(artifactHash(hashDir), original, 'installedAt changed the hash');
+  writeFileSync(join(hashDir, '.claude', 'skills', 'sum', 'SKILL.md'), 'installed skill!\n');
+  assert.notEqual(artifactHash(hashDir), original, 'a file byte did not change the hash');
+  rmSync(join(hashDir, '.sigil'), { recursive: true, force: true });
+  assert.equal(artifactHash(hashDir), null, 'a missing manifest gave a hash');
+} finally {
+  rmSync(hashDir, { recursive: true, force: true });
 }
 
 // The example request file follows the protocol; broken ones are refused with the reason.

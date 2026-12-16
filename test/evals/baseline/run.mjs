@@ -230,7 +230,7 @@ outer: for (const request of requests) {
       stopped = budget.stopReason();
       if (stopped) break outer;
       const dir = prepare(request, arm, run);
-      const artifactSha = arm === 'with' || arm === 'called' ? artifactHash(dir) : null;
+      const artifactSha = arm === 'none' ? null : artifactHash(dir);
       const prompt =
         arm === 'called'
           ? `Use the ${artifactName} ${spec.kind}.

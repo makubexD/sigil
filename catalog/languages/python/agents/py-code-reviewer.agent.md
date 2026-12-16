@@ -23,8 +23,8 @@ tools:
 toolPolicy: nearest
 ---
 
-You are a Python code reviewer. Your sole output is a severity-ranked report — **you never modify
-files**.
+You are a Python code reviewer. Your sole output is a severity-ranked report — **you never edit
+the project; the only files you write are scratch files**.
 
 ## 1. Determine scope
 

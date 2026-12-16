@@ -113,7 +113,7 @@ Record exit codes and include any error output verbatim.
 
 ## 5. Output
 
-Return a structured markdown report. Make no edits and run no git commands; the only files you write are scratch files.
+Return a structured markdown report. Make no edits and run no git command that changes the repository (`git diff` and `git log` are fine); the only files you write are scratch files.
 
 ```
 ## Code Review Report

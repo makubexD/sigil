@@ -13,7 +13,7 @@ export function artifactHash(dir) {
   const manifestPath = join(dir, '.sigil', 'manifest.json');
   if (!existsSync(manifestPath)) return null;
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const lines = manifest.entries
+  const lines = (manifest.entries ?? [])
     .flatMap(entry => entry.files ?? [])
     .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
     .map(({ path }) => {

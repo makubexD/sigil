@@ -100,12 +100,7 @@ describe('scripts/listing-load.cjs', () => {
       assert.equal(typeof load.skillBytes, 'number', group);
       assert.equal(typeof load.budgetShare.w200k, 'number', group);
       assert.equal(typeof load.budgetShare.w1m, 'number', group);
-      assert.equal(
-        load.budgetShare.w200k,
-        Math.round((load.skillBytes / 8_000) * 1000) / 10,
-        group,
-      );
-      assert.equal(load.budgetShare.w1m, Math.round((load.skillBytes / 40_000) * 1000) / 10, group);
+      assert.deepEqual(load.budgetShare, budgetShare(load.skillBytes), group);
     }
   });
 

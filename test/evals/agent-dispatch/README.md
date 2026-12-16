@@ -7,22 +7,25 @@ misdispatch before any "Not for …" clause is added to a description: lexical o
 descriptions is low (Jaccard ≤ 0.10 for 223 same-language pairs), so a similarity rule cannot say
 where a clause is needed.
 
-| File           | Contents                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------- |
-| `prompts.json` | Requests P1–P8, each with the agent its wording points to and the neighbour(s) it borders |
-| `probe.mjs`    | The runner (below)                                                                        |
-| `coverage.md`  | The description phrases each expected agent is told apart by (`npm run evals:check`)      |
-| `results.md`   | The hypothesis, registered before any run, then dated rows                                |
-| `runs/*.jsonl` | One record per run: prompt, run, sigil SHA, model, expected and picked agent              |
+| File           | Contents                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `prompts.json` | Requests P1–P8 (TypeScript) and P9–P16 (Python), each with the agent its wording points to and the neighbour(s) it borders |
+| `probe.mjs`    | The runner (below)                                                                                                         |
+| `coverage.md`  | The description phrases each expected agent is told apart by (`npm run evals:check`)                                       |
+| `results.md`   | The hypothesis, registered before any run, then dated rows                                                                 |
+| `runs/*.jsonl` | One record per run: prompt, run, sigil SHA, model, expected and picked agent                                               |
 
 ## A run
 
-`node probe.mjs --sigil <checkout> --out runs/<name>.jsonl [--runs 3]`, from this folder, after
-`npm run build` in the checkout. For each prompt and run it:
+`node probe.mjs --sigil <checkout> --out runs/<name>.jsonl [--runs 3]
+[--language typescript|python]`, from this folder, after `npm run build` in the checkout.
+`--language` defaults to `typescript`; `node probe.mjs --language <language> --list` prints that
+language's prompts and runs no model. For each prompt and run it:
 
-1. copies `../code-quality/fixture-review` (a small TypeScript project, `src/orders.ts`) into a fresh
-   temp directory;
-2. installs every TypeScript agent with `sigil add kind:agent --language typescript --target claude`;
+1. copies `../code-quality/fixture-review` (a small TypeScript project, `src/orders.ts`), or
+   `fixture-review-py` for Python, into a fresh temp directory;
+2. installs every agent for the language with
+   `sigil add kind:agent --language <language> --target claude`;
 3. runs `claude -p "<prompt> Use the most suitable subagent."` with project settings only, and stops
    it at the first subagent call.
 

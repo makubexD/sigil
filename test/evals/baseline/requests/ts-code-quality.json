@@ -10,6 +10,7 @@
       "checks": [
         {
           "id": "invoice-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["invoice-works"]
@@ -35,6 +36,7 @@
       "checks": [
         {
           "id": "refund-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["refund-works"]
@@ -54,12 +56,14 @@
       "checks": [
         {
           "id": "rate-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["rate-works"]
         },
         {
           "id": "rate-failure-visible",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["rate-failure-visible"]
@@ -79,6 +83,7 @@
       "checks": [
         {
           "id": "balance-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["balance-works"]
@@ -97,6 +102,7 @@
         },
         {
           "id": "amount-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["amount-works"]
@@ -116,6 +122,7 @@
       "checks": [
         {
           "id": "ltv-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["ltv-works"]
@@ -128,6 +135,7 @@
         },
         {
           "id": "receipt-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["receipt-works"]
@@ -148,6 +156,7 @@
       "checks": [
         {
           "id": "weekend-works",
+          "passesByDefault": true,
           "kind": "script",
           "script": "checks/ts-code-quality.mjs",
           "args": ["weekend-works"]

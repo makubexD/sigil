@@ -25,9 +25,12 @@ import {
   Budget,
   PRICE_CHECK_RUNS,
   action,
+  checkTally,
+  formatTally,
   nextStage,
   sameModel,
   score,
+  supportsCut,
   usable,
   verdict,
   voteRequest,
@@ -102,6 +105,51 @@ assert.equal(sameModel(null, MODEL), false);
 
 assert.equal(score([{ pass: true }, { pass: false }]), 0.5);
 assert.throws(() => score([]), RangeError);
+
+// Per-check tally: flagged passes never support a cut; only an unflagged check passing every run
+// does, and another request's records are not counted.
+const tallyRecords = checkResults =>
+  checkResults.map((pass, run) => ({
+    request: 'R1',
+    arm: 'with',
+    run,
+    checks: [{ id: 'check', pass }],
+  }));
+const flaggedCheck = [{ id: 'check', passesByDefault: true }];
+const plainCheck = [{ id: 'check' }];
+assert.deepEqual(checkTally(tallyRecords([true, true, true]), 'R1', flaggedCheck), {
+  check: { passes: 3, n: 3, flagged: true },
+});
+assert.equal(
+  supportsCut(checkTally(tallyRecords([true, true, true]), 'R1', flaggedCheck)),
+  false,
+  'a flagged check passing 3 of 3 supports no cut',
+);
+assert.equal(
+  supportsCut(checkTally(tallyRecords([true, true, true]), 'R1', plainCheck)),
+  true,
+  'an unflagged check passing 3 of 3 supports a cut',
+);
+assert.equal(
+  supportsCut(checkTally(tallyRecords([true, true, false]), 'R1', plainCheck)),
+  false,
+  'an unflagged check passing 2 of 3 supports no cut',
+);
+const otherRecords = [
+  ...tallyRecords([true, true]),
+  ...tallyRecords([true]).map(record => ({ ...record, request: 'R2' })),
+];
+assert.deepEqual(checkTally(otherRecords, 'R1', plainCheck), {
+  check: { passes: 2, n: 2, flagged: false },
+});
+assert.equal(
+  formatTally(checkTally(tallyRecords([true, true, true]), 'R1', flaggedCheck)),
+  'check: 3 of 3 (all by default)',
+);
+assert.equal(
+  formatTally(checkTally(tallyRecords([true, true, true]), 'R1', plainCheck)),
+  'check: 3 of 3',
+);
 
 // Budget: stops at the cap, and at the price check when the first runs cost over twice the estimate.
 const capped = new Budget(1, 0.5);

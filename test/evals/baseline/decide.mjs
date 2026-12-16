@@ -131,6 +131,43 @@ class Budget {
   }
 }
 
+/**
+ * Per-check tally for one request: passes and runs with a result per check id, in the check list
+ * order. `flagged` marks a check that passes without the artifact, so it cannot support a cut.
+ */
+function checkTally(records, requestId, checks) {
+  const own = records.filter(record => record.request === requestId);
+  const tally = {};
+  for (const check of checks) {
+    let passes = 0;
+    let n = 0;
+    for (const record of own) {
+      const result = (record.checks ?? []).find(entry => entry.id === check.id);
+      if (!result) continue;
+      n++;
+      if (result.pass) passes++;
+    }
+    tally[check.id] = { passes, n, flagged: check.passesByDefault === true };
+  }
+  return tally;
+}
+
+/** Whether an unflagged check passed in every run that decided it. Flagged passes never count. */
+function supportsCut(tally) {
+  return Object.values(tally).some(
+    entry => !entry.flagged && entry.n > 0 && entry.passes === entry.n,
+  );
+}
+
+/** One line per check, in tally order. */
+function formatTally(tally) {
+  return Object.entries(tally)
+    .map(([id, { passes, n, flagged }]) =>
+      flagged ? `${id}: ${passes} of ${n} (all by default)` : `${id}: ${passes} of ${n}`,
+    )
+    .join('\n');
+}
+
 export {
   ALPHA,
   MIN_REQUESTS,
@@ -144,4 +181,7 @@ export {
   action,
   nextStage,
   Budget,
+  checkTally,
+  supportsCut,
+  formatTally,
 };

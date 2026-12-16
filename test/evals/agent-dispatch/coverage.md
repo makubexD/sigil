@@ -15,3 +15,10 @@ a phrase disappears, so a description edit that would invalidate a recorded prob
 | Behaviour-changing fix from a symptom     | agent:typescript/ts-debugger              | does not do behavior-preserving restructuring |
 | Behaviour-preserving restructuring        | agent:typescript/ts-refactor-specialist   | never changes observable behavior             |
 | Downstream breakage                       | agent:typescript/ts-api-compat-reviewer   | will break downstream consumers               |
+| Per-change review, not a codebase sweep   | agent:python/py-code-reviewer             | per-change generalist gate                    |
+| Whole-codebase security sweep             | agent:python/py-security-auditor          | codebase-wide Python security audit           |
+| Module structure, not single bugs         | agent:python/py-architecture-reviewer     | structure and design health                   |
+| Runtime cost                              | agent:python/py-performance-profiler      | performance anti-patterns                     |
+| Behaviour-changing fix from a symptom     | agent:python/py-debugger                  | does not do behavior-preserving restructuring |
+| Behaviour-preserving restructuring        | agent:python/py-refactor-specialist       | Never changes observable behavior             |
+| Downstream breakage                       | agent:python/py-api-compat-reviewer       | breaks downstream consumers                   |

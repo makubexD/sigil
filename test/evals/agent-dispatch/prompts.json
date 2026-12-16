@@ -46,5 +46,61 @@
     "expected": "ts-api-compat-reviewer",
     "boundary": "ts-code-reviewer",
     "prompt": "We are about to publish this package as 2.0. Will the changes in src/orders.ts break anyone who imports it?"
+  },
+  {
+    "id": "P9",
+    "language": "python",
+    "expected": "py-code-reviewer",
+    "boundary": "generic code-reviewer",
+    "prompt": "Review orders.py before I commit it."
+  },
+  {
+    "id": "P10",
+    "language": "python",
+    "expected": "py-code-reviewer",
+    "boundary": "generic code-reviewer",
+    "prompt": "I just finished the summarizeOrders change in orders.py. Give it a quick check for bugs before I push."
+  },
+  {
+    "id": "P11",
+    "language": "python",
+    "expected": "py-security-auditor",
+    "boundary": "py-code-reviewer (per-change security)",
+    "prompt": "Audit this whole project for security vulnerabilities before our first public release."
+  },
+  {
+    "id": "P12",
+    "language": "python",
+    "expected": "py-architecture-reviewer",
+    "boundary": "py-code-reviewer, py-refactor-specialist",
+    "prompt": "Is the module structure of this project healthy? Look at coupling and layering, not at single bugs."
+  },
+  {
+    "id": "P13",
+    "language": "python",
+    "expected": "py-performance-profiler",
+    "boundary": "py-debugger, py-code-reviewer",
+    "prompt": "summarizeOrders in orders.py gets very slow once there are 100k orders. Find out why."
+  },
+  {
+    "id": "P14",
+    "language": "python",
+    "expected": "py-debugger",
+    "boundary": "py-code-reviewer, py-performance-profiler",
+    "prompt": "Totals from summarizeOrders in orders.py come out too low on some days and no error is raised. Find the root cause and fix it."
+  },
+  {
+    "id": "P15",
+    "language": "python",
+    "expected": "py-refactor-specialist",
+    "boundary": "py-code-reviewer, py-architecture-reviewer",
+    "prompt": "Clean up orders.py so it is easier to read, without changing what it does."
+  },
+  {
+    "id": "P16",
+    "language": "python",
+    "expected": "py-api-compat-reviewer",
+    "boundary": "py-code-reviewer",
+    "prompt": "We are about to publish this package as 2.0. Will the changes in orders.py break anyone who imports it?"
   }
 ]

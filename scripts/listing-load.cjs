@@ -9,6 +9,10 @@
  * test/listing-load.test.ts): growth needs a reason, and a drop larger than SLACK_BYTES must lower
  * the baseline.
  *
+ * Each group also reports its skills' share (agents are not part of the skill listing) of the 1%
+ * skill-listing budget for a 200k- and a 1M-token context window, assuming 4 bytes per token:
+ * 8,000 B and 40,000 B.
+ *
  * Run: npm run listing-load [-- --json | --baseline "<why>"]   (needs a current dist-cli/: npm run build)
  */
 const fs = require('fs');
@@ -19,6 +23,24 @@ const BASELINE_PATH = path.join(__dirname, 'listing-load-baseline.json');
 /** How far below its baseline a group may fall before the baseline must be lowered. */
 const SLACK_BYTES = 256;
 const SHARED = 'shared';
+/** The skill listing gets 1% of the context window; bytes-per-token is an assumption. */
+const LISTING_BUDGET_FRACTION = 0.01;
+const BYTES_PER_TOKEN = 4;
+const BUDGET_WINDOWS = [
+  { key: 'w200k', label: '200k', tokens: 200_000 },
+  { key: 'w1m', label: '1M', tokens: 1_000_000 },
+];
+const budgetBytes = tokens => tokens * LISTING_BUDGET_FRACTION * BYTES_PER_TOKEN;
+
+/** Skills' share of the listing budget, as percent numbers rounded to one decimal (50.0, not 0.5). */
+function budgetShare(skillBytes) {
+  const share = {};
+  for (const { key, tokens } of BUDGET_WINDOWS) {
+    const percent = (skillBytes / budgetBytes(tokens)) * 100;
+    share[key] = Math.round(percent * 10) / 10;
+  }
+  return share;
+}
 
 const text = value => (typeof value === 'string' ? value : '');
 
@@ -43,11 +65,13 @@ async function listingLoad(catalogDir = path.join(ROOT, 'catalog')) {
   const groups = {};
   for (const artifact of catalog.artifacts.filter(isListed)) {
     const group = text(artifact.frontmatter.language) || SHARED;
-    groups[group] ??= { items: [], bytes: 0 };
+    groups[group] ??= { items: [], bytes: 0, skillBytes: 0 };
     const bytes = listingBytes(artifact);
     groups[group].items.push({ id: artifact.id, kind: artifact.kind, bytes });
     groups[group].bytes += bytes;
+    if (artifact.kind === 'skill') groups[group].skillBytes += bytes;
   }
+  for (const load of Object.values(groups)) load.budgetShare = budgetShare(load.skillBytes);
   return { groups };
 }
 
@@ -79,12 +103,22 @@ async function main() {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     return;
   }
+  process.stdout.write(
+    `skill listing budget = 1% of the context window, assuming ${BYTES_PER_TOKEN} bytes per token ` +
+      `(${BUDGET_WINDOWS.map(w => `${w.label} tokens = ${budgetBytes(w.tokens)} B`).join(', ')})\n`,
+  );
   for (const group of Object.keys(report.groups).sort()) {
     const load = report.groups[group];
     const count = kind => load.items.filter(item => item.kind === kind).length;
     process.stdout.write(
       `${group}: ${(load.bytes / 1024).toFixed(1)} KB, ${count('skill')} skills, ${count('agent')} agents\n`,
     );
+    for (const { key, label, tokens } of BUDGET_WINDOWS) {
+      process.stdout.write(
+        `  skills ${load.skillBytes} B = ${load.budgetShare[key].toFixed(1)}% of the listing budget ` +
+          `(${label} tokens, ${budgetBytes(tokens)} B)\n`,
+      );
+    }
     for (const item of load.items) process.stdout.write(`  ${item.id.padEnd(40)} ${item.bytes}\n`);
   }
 }
@@ -96,4 +130,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { listingLoad, BASELINE_PATH, SLACK_BYTES };
+module.exports = { listingLoad, budgetShare, BASELINE_PATH, SLACK_BYTES };

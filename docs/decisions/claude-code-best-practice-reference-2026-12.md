@@ -17,8 +17,13 @@ pages) and sigil's files.
 **Gap found.** The docs also set a total skill-listing budget of 1% of the context window
 (`skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`); over it Claude Code drops descriptions. Sigil checks the
 per-skill cap and its own 300 B listing baselines, but not the total against that budget. Follow-up: have `listing-load`
-report each group's size as a share of 1% of a 200k-token window, so a heavy install is visible. (The docs page was read
-from a truncated fetch for this figure; confirm it on the page before building on it.)
+report each group's size as a share of 1% of a 200k-token window, so a heavy install is visible.
+
+**Confirmed (read 2026-12-15, the full skills, settings-reference and env-vars pages):** the listing budget is 1% of the
+model's context window (`skillListingBudgetFraction`, default `0.01`); `SLASH_COMMAND_TOOL_CHAR_BUDGET` sets a fixed
+character count instead, and env-vars names a fallback of 8,000 characters. `description` + `when_to_use` is capped at
+1,536 characters per entry (`skillListingMaxDescChars`). Over budget, every name stays and the descriptions of the
+least-used skills are dropped first.
 
 **Not adopted.** Its collection lists and the Command → Agent → Skill layering: sigil already ships per-language
 catalogs, and #225 (compare each artifact with the bare model) is the stronger quality bar.

@@ -128,7 +128,7 @@ eslint . --no-eslintrc -c '{"plugins":["security"],"extends":["plugin:security/r
 
 Include output verbatim in a "Tooling" section.
 
-- Write scratch files only in Claude Code's temp folder, with a literal absolute path (no `$VARS`, no `..`). Don't run inline code (`python -c`, `node -e`); use Read and Grep, or a script file in the temp folder.
+- If your tool blocks shell commands that use variables, `..` or inline code (`python -c`, `node -e`), use a literal absolute path and a script file in its scratch or temp folder, or use the file-read and search tools. Scratch files are the only files you may write, and only in the tool's scratch or temp folder, never in the project.
 
 ## 5. Output
 

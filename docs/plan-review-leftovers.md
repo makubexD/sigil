@@ -28,51 +28,58 @@ arm `none` it is `null`. Add it to the record. In `selftest.mjs`, assert the fie
 rewritten.
 Test: `node test/evals/baseline/selftest.mjs`.
 
-## Step 2: checks that pass by default are flagged and counted apart `[worker]` (#226)
-
-Files: `test/evals/baseline/requests/ts-project-layout.json`, `test/evals/baseline/requests/ts-dependencies.json`,
-`test/evals/baseline/decide.mjs`, `test/evals/baseline/selftest.mjs`.
-Change: add `"passesByDefault": true` to these checks: `r3-js-extension` and `r2-verbatim-clean` in
-`ts-project-layout.json`; `reports-license` and `reports-maintained` in `ts-dependencies.json`. In `decide.mjs`, when it
-prints a check's passes as `k of n`, print `k of n (j by default)` for a flagged check, where `j` counts the passing runs
-of a request in which the check is flagged and the run did not trigger it, or, when that cannot be known, all passes of a
-flagged check; and make the cut decision use real passes only (`k - j`). Say in the output which rule is used. Selftest:
-a flagged check that passes in 3 of 3 runs gives "0 real passes" and does not support a cut.
-Test: `node test/evals/baseline/selftest.mjs`.
-
-## Step 3: Python dispatch probe, prompts and a `--language` option `[worker]` (#226)
-
-Files: `test/evals/agent-dispatch/prompts.json`, `test/evals/agent-dispatch/probe.mjs`,
-`test/evals/agent-dispatch/coverage.md`, `test/evals/agent-dispatch/README.md`.
-Change: give each prompt in `prompts.json` an optional `language` (default `typescript`). Add Python prompts P9 to P16,
-one per Python agent pair that P1 to P8 cover for TypeScript, worded the same way (no agent named, same boundaries) and
-pointing at a small Python fixture; reuse `../code-quality/fixture-review` if it has a Python equivalent, else add a
-`fixture-review-py` folder with one `orders.py`. In `probe.mjs`, add `--language typescript|python` (default
-`typescript`): it filters the prompts, installs `kind:agent --language <language>` and uses the language's fixture. In
-`coverage.md` list the Python description phrase each expected agent is told apart by, exactly as it appears in the
-catalog. Document the option in the README.
-Test: `npm run evals:check` and `node test/evals/agent-dispatch/probe.mjs --help`.
-
-## Step 4: run the Python dispatch probe `[inline: runs a model; the result is the model's own behavior]` (#226)
-
-Files: `test/evals/agent-dispatch/runs/py-1.jsonl`, `test/evals/agent-dispatch/results.md`.
-Change: from the agent-dispatch folder, `node probe.mjs --sigil <checkout> --language python --out runs/py-1.jsonl
---runs 3` on Haiku with a dollar cap, after `npm run build`. Add a dated row to `results.md` with the picks per prompt.
-Expected: the right agent in at least 22 of 24 runs. A prompt that misdispatches is reported with its picked agent, and
-the description is not changed in this plan.
-Test: the run file has 24 records and `npm run evals:check` passes.
-
-## Step 5: reference-solution check for `ts-dependencies` `[inline: what a careful solution does is judgment]` (#226)
+## Step 2: reference-solution check for `ts-dependencies` `[inline: what a careful solution does is judgment]` (#226)
 
 Files: `test/evals/baseline/requests/checks/ts-dependencies-verify.mjs`,
 `test/evals/baseline/requests/checks/ts-dependencies-refs/`, `test/evals/baseline/results.md`.
-Change: follow `ts-code-quality-verify.mjs` and its `-refs` folder: for each request, a naive and a careful solution, and
-the verify script asserts each check fails on the naive one and passes on the careful one. Where a check passes on both,
-flag it `passesByDefault` (step 2). Then correct the sentence in `results.md` that says all three request sets were
-checked this way.
+Change: follow `ts-code-quality-verify.mjs` and its `-refs` folder: for each request, a naive and a careful solution; the
+script prints, per check, whether it passes on the naive one. Then correct the sentence in `results.md` that says all
+three request sets were checked this way.
 Test: `node test/evals/baseline/requests/checks/ts-dependencies-verify.mjs` prints "all as expected".
 
-## Step 6: guard bullet works on every target `[worker]` (#283)
+## Step 3: checks that pass on a naive solution are flagged; past cuts are re-decided `[worker]` (#226)
+
+Files: `test/evals/baseline/requests/ts-project-layout.json`, `test/evals/baseline/requests/ts-dependencies.json`,
+`test/evals/baseline/decide.mjs`, `test/evals/baseline/selftest.mjs`.
+Change: the flags come from steps 2 and the existing `ts-project-layout` references, not from a fixed list: add
+`"passesByDefault": true` to every check that passes on the naive solution of its request (the reviewer named
+`r3-js-extension`, `r2-verbatim-clean`, `reports-license`, `reports-maintained` as suspects; `r3-js-extension` only passes
+by default unless a run picks NodeNext, so follow the reference result). In `decide.mjs`, print a flagged check as
+`k of n (all by default)` and count none of its passes toward a cut; this conservative rule is the only one. Selftest: a
+flagged check passing 3 of 3 supports no cut. Then rerun `decide.mjs` over the existing `usage-1`, `cut-7` and `cut-8`
+run files and list in `test/evals/baseline/results.md`, under a dated heading, every cut that loses support.
+Test: `node test/evals/baseline/selftest.mjs`.
+
+## Step 4: Python fixture for the dispatch probe `[worker]` (#226)
+
+Files: `test/evals/code-quality/fixture-review-py/orders.py`, `test/evals/code-quality/fixture-review-py/README.md`.
+Change: no Python fixture exists (`fixture-review` is TypeScript only, `src/orders.ts`). Port `src/orders.ts` to a small
+`orders.py` with the same functions, bugs and names, so the same prompts apply; a short README says it mirrors
+`fixture-review`.
+Test: `python3 -m py_compile test/evals/code-quality/fixture-review-py/orders.py`.
+
+## Step 5: Python dispatch probe, prompts and a `--language` option `[worker]` (#226)
+
+Files: `test/evals/agent-dispatch/prompts.json`, `test/evals/agent-dispatch/probe.mjs`,
+`test/evals/agent-dispatch/coverage.md`.
+Change: give each prompt in `prompts.json` an optional `language` (default `typescript`). Add Python prompts P9 to P16,
+one per pair that P1 to P8 cover, worded the same way (no agent named, same boundaries). In `probe.mjs`, add
+`--language typescript|python` (default `typescript`): it filters the prompts, installs `kind:agent --language <language>`
+and copies `fixture-review-py` for Python. In `coverage.md` list the phrase of each Python agent description that tells
+it apart, exactly as it appears in the catalog.
+Test: `npm run evals:check` and `node test/evals/agent-dispatch/probe.mjs --help`.
+
+## Step 6: run the Python dispatch probe `[inline: runs a model; the result is the model's own behavior]` (#226)
+
+Files: `test/evals/agent-dispatch/runs/py-1.jsonl`, `test/evals/agent-dispatch/results.md`, `test/evals/agent-dispatch/README.md`.
+Change: from the agent-dispatch folder, `node probe.mjs --sigil <checkout> --language python --out runs/py-1.jsonl
+--runs 3` on `claude-haiku-5-5`, after `npm run build`. Check `probe.mjs --help` for the cost flags it needs; the
+earlier TypeScript run (`runs/`) shows the cost per run to expect, and the cap is twice the expected total. Add a dated
+row to `results.md` with the picks per prompt, and document `--language` in the README. Expected: the right agent in at
+least 22 of 24 runs. A misdispatch is reported with its picked agent; no description changes in this plan.
+Test: the run file has 24 records and `npm run evals:check` passes.
+
+## Step 7: guard bullet works on every target `[worker]` (#283)
 
 Files: `catalog/languages/python/agents/py-code-reviewer.agent.md`, `py-security-auditor.agent.md`,
 `catalog/languages/typescript/agents/ts-code-reviewer.agent.md`, `ts-security-auditor.agent.md`.
@@ -86,13 +93,15 @@ update what the repo's checks name for an agent text change (output snapshot, `d
 and the `rule-load` and `listing-load` baselines if they move).
 Test: `npm run test:built` and `npm run evals:check`.
 
-## Step 7: `listing-load` reports the share of the 1% budget `[worker]` (#226)
+## Step 8: `listing-load` reports the skills' share of the 1% budget `[worker]` (#226)
 
 Files: `scripts/listing-load.cjs`, `test/listing-load.test.ts`, `docs/reference/architecture.md`.
-Change: before this step, confirm on https://code.claude.com/docs/en/skills that the skill listing budget is 1% of the
-context window and that the cap is 1,536 characters per entry; if either differs, stop and report. Then print, per
-group, `<bytes> B = <share>% of the listing budget for a 200k-token window` (1% of 200,000 tokens at 4 bytes per token is
-8,000 B; say the assumption in the output) and add the same fields to `--json` as `budgetShare`. A group's baseline check
-is unchanged. Tests: the share for a group of 4,000 B is 50.0%; the field is in `--json`. Describe it in the listing
-section of `architecture.md`.
+Change: the docs (https://code.claude.com/docs/en/skills, read 2026-12-15, from a partly truncated fetch) set the skill
+listing budget at 1% of the model's context window, with a cap of 1,536 characters per entry
+(`skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`); the worker does not re-fetch it. The budget covers
+skills, not agents, so compute the share over each group's skills only. Print, per group,
+`skills <bytes> B = <share>% of the listing budget` for two windows, 200k and 1M tokens, at 4 bytes per token (8,000 B
+and 40,000 B), say the assumption in the output, and add `budgetShare: { w200k, w1m }` to `--json`. The baseline check
+is unchanged. Tests: a skills total of 4,000 B gives 50.0% and 10.0%; the fields are in `--json`; agents are not
+counted. Describe it in the listing section of `architecture.md`.
 Test: `npm run test:built` (the `listing-load` tests).

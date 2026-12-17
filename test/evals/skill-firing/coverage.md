@@ -22,5 +22,5 @@ disappears, so a listing edit that would invalidate a recorded probe is visible.
 | F9 vs F8: an interactive setup           | skill:cli                            | Not for interactive setup wizards                          |
 | F9: a guided first-run setup             | skill:wizard                         | guide new users through setup                              |
 | F10: a new operation on an existing CLI  | skill:cli                            | adding or renaming commands or flags                       |
-| F11: changed output of one command       | skill:cli                            | reviewing CLI UX                                           |
+| F11: changed output of one command       | skill:cli                            | adding or renaming commands or flags                       |
 | F12: a guided start on an existing CLI   | skill:wizard                         | adding an init/setup/onboarding wizard or interactive mode |

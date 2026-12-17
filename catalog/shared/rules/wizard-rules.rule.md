@@ -84,7 +84,7 @@ change in the wizard, its entry point, or the commands and validators it uses.
 - **Tests:** a scripted prompter covers parity (answers → the same argv as flags), back, cancel,
   and validation; a spawned run covers the no-terminal exit and `--help`.
 
-Before adding or changing a wizard question, step, prompt, or the prompt layer, load the `wizard`
+Before adding or changing a wizard question, step, terminal prompt, or the prompt layer, load the `wizard`
 skill in full (not pieces of it) and follow its mode; the same for design, audits, and refactors.
 A change is done when the `wizard-auditor` agent, or the skill's auditor brief, has checked it.
 The path globs that load this rule are generic defaults; narrow them to this project's layout.

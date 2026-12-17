@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rules `shared/cli-routing` and `shared/wizard-routing`, loaded in every session (no `appliesTo`) and installed with
   the `cli` and `wizard` skills: load the skill in full before changing a command or the setup flow, and finish with
-  its auditor. A field report found neither skill called while a command was added to an existing CLI. Skill-firing
+  its auditor (Cursor now writes `.cursor/rules/shared-cli-routing.mdc` for `cli`, which wrote no rule there before).
+  A field report found neither skill called while a command was added to an existing CLI. Skill-firing
   probe S3 (`test/evals/skill-firing/results.md`) reproduced it on Opus, which fired `cli` on 1 of 6 change requests
   on master, and 6 of 6 with the routing rules, with no other prompt losing a run (24 of 24).
 - `sigil add` and `sigil status` note an installed skill that duplicates a command or skill the project already had

@@ -62,6 +62,11 @@ left out. F10, F11, F12 and Q10 on the `launch` fixture (`../wizard/fixture`), 3
   gets right, that is their evidence; if both arms get everything right, they ship only as the
   post-summary safeguard, said so in the row. If both arms miss a prompt, its skill gets one
   `whenToUse` clause per the S0 rule, and a fresh arm (b) probe accepts it.
+- **S3c** (registered 2026-12-17, after S3b and before its own runs): review made the routing rules
+  conditional ("the `cli` skill is this project's standard for its command-line interface, existing or
+  planned", where they said "this project has …"). Arm (b) runs again, all eight prompts, on that text;
+  H17 must hold again for it to ship. Arm (b) ran from an uncommitted tree on `4271f70`, so its records
+  carry arm (a)'s SHA; S3c runs from a commit.
 
 ## Runs
 

@@ -70,13 +70,14 @@ left out. F10, F11, F12 and Q10 on the `launch` fixture (`../wizard/fixture`), 3
 
 ## Runs
 
-| Date       | Probe                                                    | Commit                                                                  | Model               | Result                                                                                                                                                              |
-| ---------- | -------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-10-19 | S0 (`runs/s0.jsonl`), Claude Code 2.1.301                | catalog `3b96e03`, runner `4cd25fe`                                     | `claude-opus-5-5`   | **H13 holds**: 54 of 54 runs correct; each of F1–F9 fired its skill 3 of 3, each of Q1–Q9 stayed quiet 3 of 3                                                       |
-| 2026-11-26 | S1 (`runs/s1-haiku.jsonl`)                               | catalog `e215772` plus the unmerged baseline request files              | `claude-haiku-5-5`  | **H14 fails**: 13 of 21 runs fired. 3 of 3: `ts-audit-deps`, `ts-document`, `ts-sync-tests`. 1 of 3: `ts-generate-tests`. 0 of 3: `ts-add-package`, `cli`, `wizard` |
-| 2026-11-29 | S2 (`runs/s2-sonnet.jsonl`)                              | catalog `b5a4dd3`                                                       | `claude-sonnet-5-5` | **H15 holds**: 12 of 12 runs correct; F8 fired `cli` and F9 fired `wizard` 3 of 3, Q8 and Q9 stayed quiet 3 of 3                                                    |
-| 2026-12-17 | S3a (`runs/s3a-opus-master.jsonl`), Claude Code 2.1.352  | catalog `4271f70` (master)                                              | `claude-opus-5-5`   | **H16 fails**: F10 fired `cli` 1 of 3, F11 0 of 3; F12 fired `wizard` 3 of 3; Q10 quiet 3 of 3                                                                      |
-| 2026-12-17 | S3b (`runs/s3b-opus-routing.jsonl`), Claude Code 2.1.352 | catalog `4271f70` plus `shared/cli-routing` and `shared/wizard-routing` | `claude-opus-5-5`   | **H17 holds**: 24 of 24 correct; F10 and F11 fired `cli` 3 of 3, F8 to Q10 all 3 of 3                                                                               |
+| Date       | Probe                                                            | Commit                                                                  | Model               | Result                                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-19 | S0 (`runs/s0.jsonl`), Claude Code 2.1.301                        | catalog `3b96e03`, runner `4cd25fe`                                     | `claude-opus-5-5`   | **H13 holds**: 54 of 54 runs correct; each of F1–F9 fired its skill 3 of 3, each of Q1–Q9 stayed quiet 3 of 3                                                       |
+| 2026-11-26 | S1 (`runs/s1-haiku.jsonl`)                                       | catalog `e215772` plus the unmerged baseline request files              | `claude-haiku-5-5`  | **H14 fails**: 13 of 21 runs fired. 3 of 3: `ts-audit-deps`, `ts-document`, `ts-sync-tests`. 1 of 3: `ts-generate-tests`. 0 of 3: `ts-add-package`, `cli`, `wizard` |
+| 2026-11-29 | S2 (`runs/s2-sonnet.jsonl`)                                      | catalog `b5a4dd3`                                                       | `claude-sonnet-5-5` | **H15 holds**: 12 of 12 runs correct; F8 fired `cli` and F9 fired `wizard` 3 of 3, Q8 and Q9 stayed quiet 3 of 3                                                    |
+| 2026-12-17 | S3a (`runs/s3a-opus-master.jsonl`), Claude Code 2.1.352          | catalog `4271f70` (master)                                              | `claude-opus-5-5`   | **H16 fails**: F10 fired `cli` 1 of 3, F11 0 of 3; F12 fired `wizard` 3 of 3; Q10 quiet 3 of 3                                                                      |
+| 2026-12-17 | S3b (`runs/s3b-opus-routing.jsonl`), Claude Code 2.1.352         | catalog `4271f70` plus `shared/cli-routing` and `shared/wizard-routing` | `claude-opus-5-5`   | **H17 holds**: 24 of 24 correct; F10 and F11 fired `cli` 3 of 3, F8 to Q10 all 3 of 3                                                                               |
+| 2026-12-17 | S3c (`runs/s3c-opus-routing-revised.jsonl`), Claude Code 2.1.352 | branch `fix/skill-routing` at `90371ae` (conditional routing rules)     | `claude-opus-5-5`   | **H17 holds again**: 24 of 24 correct, every prompt 3 of 3                                                                                                          |
 
 **S0.** No listing changes, per the decision rule. Reported, not gated:
 
@@ -95,6 +96,8 @@ left out. F10, F11, F12 and Q10 on the `launch` fixture (`../wizard/fixture`), 3
   runs it read the code and began the change. That is the field report's failure, reproduced in a fresh
   session; the summarized-session part stays untested.
 - `wizard` fired on F12 in both arms: a guided start reads as a wizard request even on an existing CLI.
+- S3c repeated arm (b) on the reviewed, conditional wording: 24 of 24 again, so the shipped text is
+  the tested text.
 - No `whenToUse` clause was tried: the decision rule edits a listing only when both arms miss.
 - Not recorded: cost, as in S1. Runs stop at the first skill call.
 

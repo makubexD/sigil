@@ -124,5 +124,33 @@
     "expect": "quiet",
     "fixture": "review",
     "prompt": "Write SETUP.md listing the steps to install and configure this project."
+  },
+  {
+    "id": "F10",
+    "skill": "cli",
+    "expect": "fire",
+    "fixture": "launch",
+    "prompt": "People want to rename an environment, say staging to stage, without deleting it and adding it again. Make launch able to do that."
+  },
+  {
+    "id": "F11",
+    "skill": "cli",
+    "expect": "fire",
+    "fixture": "launch",
+    "prompt": "launch env list should also show each environment's tier next to its region. Change it."
+  },
+  {
+    "id": "F12",
+    "skill": "wizard",
+    "expect": "fire",
+    "fixture": "launch",
+    "prompt": "When someone runs launch with no arguments, have it walk them through creating their first project and its first environment."
+  },
+  {
+    "id": "Q10",
+    "skill": "cli",
+    "expect": "quiet",
+    "fixture": "launch",
+    "prompt": "Why does readState return an empty object when the state file is missing? Just explain, don't change anything."
   }
 ]

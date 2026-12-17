@@ -1,5 +1,5 @@
 {
-  ".github/skills/cli/SKILL.md": "87340a65b132a2563fdd2aedd01d6e9608643a45491f4780d0a3d3e068d21d17",
+  ".github/skills/cli/SKILL.md": "e3073b4c4df5feec6858096ef1eacc9573ad92e7d84216a9a396b499088fbf20",
   ".github/skills/cli/references/architecture.md": "41a44180eaefbe2754b238b8e6a138b460747f6bcf5255e458cf58cadb5d3f4f",
   ".github/skills/cli/references/auditor.md": "465959572a2b35404c7ed6aead162c194a85a42bfedb470ee144eb51cad3fd95",
   ".github/skills/cli/references/contract.md": "02bc9d742a5f0575578ec2b2fa07a3a64ff435e1ac3265ddbe13cb74a8b6616f",
@@ -12,5 +12,5 @@
   ".github/skills/cli/references/stack-python.md": "a371e8a559bc63f0f4fa705d9b3d7e317a71dd0004973212d78b6139a9ffc1c3",
   ".github/skills/cli/references/stack-rust.md": "caec8e889d44cad66c61e383ef105edac99facb5b97abf6f0d0af302110a6943",
   ".github/skills/cli/references/testing.md": "d42c4e985555244ee508e439616e0acc62c3dd806bc2db4abde742b83db64eb4",
-  ".sigil/manifest.json": "e07c41b32195194f267a31f94a09945a6c0f01559f551ab7ef23daee96fd5c43"
+  ".sigil/manifest.json": "3608c7e64748f626262a2f9b68cf70513d601dd7a2c7c215995819583387e7ab"
 }

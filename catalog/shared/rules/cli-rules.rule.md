@@ -70,5 +70,7 @@ change in command registration, arguments, options, help, output, or errors.
 - **Tests** run the real entry point and cover help, exit codes, the stdout/stderr split,
   and each deprecation path.
 
-For design, audits, and refactors, use the `cli` skill. The path globs that load this rule are
-generic defaults; narrow them to this project's layout.
+Before adding or changing a command, an option, help, output, or an exit code, load the `cli`
+skill in full (not pieces of it) and follow its mode; the same for design, audits, and refactors.
+A change is done when the `cli-auditor` agent, or the skill's auditor brief, has checked it. The
+path globs that load this rule are generic defaults; narrow them to this project's layout.

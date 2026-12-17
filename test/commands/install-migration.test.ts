@@ -83,6 +83,10 @@ function stripUnshared(dir: string): void {
     delete entry.picked;
     delete (entry as { sigilVersion?: string }).sigilVersion;
   }
+  // Update appends a dependency the catalog added since (shared/cli-routing) after the entries it
+  // already had; a fresh install writes it beside its skill's other rules. Compare the entries, not
+  // their order.
+  manifest.entries.sort((a, b) => a.id.localeCompare(b.id) || a.target.localeCompare(b.target));
   saveManifest(dir, manifest);
 }
 

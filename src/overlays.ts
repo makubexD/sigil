@@ -7,6 +7,12 @@
  *       typescript/ts-code-quality:
  *         scope: [src, packages/api]
  *
+ * An entry may give `paths:` instead: a list of globs that replaces the catalog's, for a project whose files sit outside every catalog glob. Replacing can widen a rule as well as
+ * narrow it; it only decides when the rule loads. A glob that a target could read as more than one
+ * (`,`, braces, `\`), that leaves the project (absolute, `.` or `..`), or that loads the rule for
+ * every file is refused, and so is `paths:` on a rule the catalog loads for every file (no globs, or
+ * `**` + `/*` alone): some targets write those as always-on files and would stop loading them.
+ *
  * Each catalog glob `G` becomes `<prefix>/G` for every prefix. When `G` starts with the any-depth
  * segment (`**` then a slash), `<literal prefix>/G` matches a subset of what `G` matches by
  * construction, so the check is on the prefix (literal segments, no glob syntax, no `..`,
@@ -27,6 +33,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { readRegularFile } from './safe-read';
 import { SigilError } from './errors';
+import { appliesToEveryFile } from './targets/shared/repo-wide-rules';
 import type { ResolvedArtifact, ResolvedCatalog } from './types';
 
 /** Relative to the project directory; forward slashes, so messages read the same on every OS. */
@@ -42,10 +49,18 @@ const GLOB_SYNTAX = /[*?[\]{}!]/;
  */
 const DIRECTORY_NAME = /^[\p{L}\p{M}\p{N}._@+-]+(?: [\p{L}\p{M}\p{N}._@+-]+)*$/u;
 const NARROWABLE_LEAD = '**/';
+const MAX_PATHS = 64;
+/** A glob that matches every file at any depth: `**`, `**` + `/**`…, optionally ending in `/*`. */
+const EVERY_FILE = /^\*\*(\/\*\*)*(\/\*)?$/;
+/** What a target could read as more than one glob, or as an escape or negation: `,` `{` `}` `\`. */
+const GLOB_SEPARATORS = /[,{}\\]/;
+// eslint-disable-next-line no-control-regex -- control characters are exactly what it refuses
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufeff]/;
 
-/** The project's overlays: rule id → directory prefixes, and id → why its entry was refused. */
+/** The project's overlays: rule id → directory prefixes or replacing globs, and id → why its entry was refused. */
 export interface ProjectOverlays {
   scopes: ReadonlyMap<string, readonly string[]>;
+  paths: ReadonlyMap<string, readonly string[]>;
   refused: ReadonlyMap<string, string>;
 }
 
@@ -68,9 +83,41 @@ function prefixProblem(prefix: string): string | undefined {
   return undefined;
 }
 
-/** The entry's directories without a trailing slash, or why the entry cannot be applied. */
-function entryScope(entry: unknown): { scope: string[] } | { problem: string } {
-  const scope = (entry as { scope?: unknown } | null)?.scope;
+/** Why `glob` cannot replace a catalog glob, or undefined when it can. */
+function globProblem(glob: string): string | undefined {
+  if (glob.length === 0) return 'is empty';
+  if (CONTROL.test(glob)) return 'has a control character';
+  const separator = GLOB_SEPARATORS.exec(glob);
+  if (separator) return `has '${separator[0]}', which some targets read as a separator or escape`;
+  if (glob.startsWith('!')) return 'starts with !; list the files to load the rule for';
+  if (path.posix.isAbsolute(glob) || /^[A-Za-z]:/.test(glob)) return 'is absolute';
+  if (glob.split('/').some(s => s === '.' || s === '..')) return 'has a . or .. segment';
+  return undefined;
+}
+
+/** The entry's replacing globs, or why the entry cannot be applied. */
+function entryPaths(paths: unknown): { paths: string[] } | { problem: string } {
+  if (!Array.isArray(paths) || paths.length === 0 || !paths.every(p => typeof p === 'string'))
+    return { problem: 'paths must be a non-empty list of globs' };
+  if (paths.length > MAX_PATHS) return { problem: `paths lists more than ${MAX_PATHS} globs` };
+  for (const glob of paths as string[]) {
+    const problem = globProblem(glob);
+    if (problem) return { problem: `paths '${JSON.stringify(glob).slice(1, -1)}' ${problem}` };
+  }
+  if ((paths as string[]).some(glob => EVERY_FILE.test(glob)))
+    return { problem: 'paths would load the rule for every file; delete the entry instead' };
+  return { paths: paths as string[] };
+}
+
+/** The entry's directories without a trailing slash, its replacing globs, or why it cannot be applied. */
+function entryOverlay(
+  entry: unknown,
+): { scope: string[] } | { paths: string[] } | { problem: string } {
+  const fields = (entry ?? {}) as { scope?: unknown; paths?: unknown };
+  if (fields.scope !== undefined && fields.paths !== undefined)
+    return { problem: 'use scope or paths, not both' };
+  if (fields.paths !== undefined) return entryPaths(fields.paths);
+  const scope = fields.scope;
   if (!Array.isArray(scope) || scope.length === 0 || !scope.every(s => typeof s === 'string'))
     return { problem: 'scope must be a non-empty list of directories' };
   const dirs = (scope as string[]).map(dir => (dir.length > 1 ? dir.replace(/\/+$/, '') : dir));
@@ -103,7 +150,7 @@ function rulesMapping(text: string): Record<string, unknown> {
   const rules = isMapping(data) ? (data[ROOT_KEY] ?? {}) : undefined;
   if (!isMapping(rules)) {
     throw new SigilError(
-      `${OVERLAYS_FILE}: expected '${ROOT_KEY}:' mapping rule ids to { scope: [...] }`,
+      `${OVERLAYS_FILE}: expected '${ROOT_KEY}:' mapping rule ids to { scope: [...] } or { paths: [...] }`,
     );
   }
   return rules;
@@ -112,19 +159,22 @@ function rulesMapping(text: string): Record<string, unknown> {
 /** Parses the overlay file's text; throws only when the file as a whole is not a rules mapping. */
 export function parseOverlays(text: string): ProjectOverlays {
   const scopes = new Map<string, readonly string[]>();
+  const paths = new Map<string, readonly string[]>();
   const refused = new Map<string, string>();
   for (const [id, entry] of Object.entries(rulesMapping(text))) {
-    const result = entryScope(entry);
+    const result = entryOverlay(entry);
     if ('problem' in result) refused.set(id, result.problem);
+    else if ('paths' in result) paths.set(id, result.paths);
     else scopes.set(id, result.scope);
   }
-  return { scopes, refused };
+  return { scopes, paths, refused };
 }
 
 /** The project's overlays; none when it has no overlay file, an error when it has one sigil cannot read. */
 export function loadOverlays(projectDir: string): ProjectOverlays {
   const file = path.join(projectDir, OVERLAYS_FILE);
-  if (!fs.existsSync(file) && !isLink(file)) return { scopes: new Map(), refused: new Map() };
+  if (!fs.existsSync(file) && !isLink(file))
+    return { scopes: new Map(), paths: new Map(), refused: new Map() };
   const read = readRegularFile(file, { maxBytes: MAX_OVERLAYS_KIB * KIB });
   if (!('content' in read)) throw new SigilError(`${OVERLAYS_FILE}: ${read.reason}`);
   return parseOverlays(read.content);
@@ -155,7 +205,17 @@ function narrow(
   return { globs: prefixes.flatMap(p => globs.map(g => `${p}/${g}`)) };
 }
 
-/** Each overlaid rule's narrowed globs; every other entry refused (a rule) or ignored (no rule). */
+/** Why `id` cannot take replacing globs in `resolved`, or undefined when it can. */
+function replaceProblem(resolved: ResolvedCatalog, id: string): string | undefined {
+  const artifact = resolved.byId.get(id);
+  if (!artifact) return 'no such catalog rule';
+  if (artifact.kind !== 'rule') return `is a ${artifact.kind}; only rules can be narrowed`;
+  if (appliesToEveryFile(artifact.frontmatter.appliesTo as string[] | undefined))
+    return 'loads for every file by design; use scope to narrow it, paths cannot replace its globs';
+  return undefined;
+}
+
+/** Each overlaid rule's narrowed or replaced globs; every other entry refused (a rule) or ignored (no rule). */
 function narrowAll(resolved: ResolvedCatalog, overlays: ProjectOverlays) {
   const narrowed = new Map<string, string[]>();
   const refused = new Map<string, string>();
@@ -167,6 +227,11 @@ function narrowAll(resolved: ResolvedCatalog, overlays: ProjectOverlays) {
     const result = narrow(resolved, id, prefixes);
     if ('problem' in result) reject(id, result.problem);
     else narrowed.set(id, result.globs);
+  }
+  for (const [id, globs] of overlays.paths) {
+    const problem = replaceProblem(resolved, id);
+    if (problem) reject(id, problem);
+    else narrowed.set(id, [...globs]);
   }
   return { narrowed, refused, ignored };
 }

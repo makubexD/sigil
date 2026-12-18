@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Consumer overlays take `paths:`, globs that replace a rule's catalog globs, for a project whose files sit outside
+  every catalog glob (`shared/cli-rules: { paths: [src/app/**/*.ts] }` in `.sigil/overlays.yaml`). `add`, `update` and
+  `status` apply it like `scope:`, also to a rule a skill installs. Globs that leave the project, that a target could
+  split (`,`, braces, `\`), or that match every file are refused, and so is `paths:` on a rule the catalog loads for every file.
+  Decision record: `docs/decisions/consumer-overlays-2026-10.md` § v2. `cli-rules` and `wizard-rules`, which told you to
+  "narrow" their globs, now point to it.
 - Rules `shared/cli-routing` and `shared/wizard-routing`, loaded in every session (no `appliesTo`) and installed with
   the `cli` and `wizard` skills: load the skill in full before changing a command or the setup flow, and finish with
   its auditor (Cursor now writes `.cursor/rules/shared-cli-routing.mdc` for `cli`, which wrote no rule there before).
@@ -116,6 +122,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `sigil update` took a hand-edited file that already equals the fresh render for drifted and skipped it forever; it now
+  re-records it (`up-to-date`). Writing the globs you had edited by hand as an overlay no longer leaves the rule stuck.
 - `shared/reviewer-bash-guard` lets the read-only reviewers write into Claude Code's own temp folder (`/tmp/claude-<uid>/…`,
   `%TEMP%\claude\…`), where Claude Code tells agents to put scratch files (#220). In real use it had blocked them 65 times in
   one repo, mostly `mkdir -p` and redirects into that folder. A redirect, or a file command such as `mkdir`, `touch`, `rm`,

@@ -45,6 +45,14 @@ function writeOverlays(dir: string, rules: Record<string, string[]>): void {
   fs.writeFileSync(path.join(dir, OVERLAYS_FILE), `rules:\n${lines.join('\n')}\n`);
 }
 
+function writeOverlayText(dir: string, text: string): void {
+  fs.mkdirSync(path.join(dir, '.sigil'), { recursive: true });
+  fs.writeFileSync(path.join(dir, OVERLAYS_FILE), text);
+}
+
+/** Paths that replace a rule's globs, outside every catalog glob of the rules under test. */
+const PATHS = ['src/app/**/*.mjs', 'tools/**/*.mjs'];
+
 async function add(dir: string, target: string, ids: string[], deps = false): Promise<void> {
   await runAdd(
     ids.map(id => (id === SKILL ? `skill:${id}` : `rule:${id}`)),
@@ -146,6 +154,80 @@ for (const target of TARGETS) {
         await add(dir, target, [SKILL], true);
         assert.equal(scope(dir, target, DEP.id), undefined);
         assert.equal(installedText(dir, target, SKILL)?.includes(DEP.title), false);
+      });
+    });
+
+    it('should replace the globs of a rule with paths, read it up to date, and widen back when removed', async () => {
+      await withTempDirAsync(async dir => {
+        writeOverlayText(
+          dir,
+          `rules:
+  ${SCOPED.id}:
+    paths: [${PATHS.join(', ')}]
+`,
+        );
+        await add(dir, target, [SCOPED.id]);
+        assert.deepEqual(scope(dir, target, SCOPED.id), [...PATHS].sort());
+        assert.deepEqual(statuses(dir), [`${SCOPED.id} up-to-date`]);
+        fs.rmSync(path.join(dir, OVERLAYS_FILE));
+        await update(dir, target);
+        assert.deepEqual(scope(dir, target, SCOPED.id), [...SCOPED.globs].sort());
+      });
+    });
+
+    it('should replace the globs of a rule a skill brings in', async () => {
+      await withTempDirAsync(async dir => {
+        writeOverlayText(
+          dir,
+          `rules:
+  ${DEP.id}:
+    paths: [${PATHS.join(', ')}]
+`,
+        );
+        await add(dir, target, [SKILL], true);
+        // A target that copies a skill's rules into the skill gives them no scope, so there is no
+        // glob to see there; the rule's text is still in the skill.
+        if (depAsFile) assert.deepEqual(scope(dir, target, DEP.id), [...PATHS].sort());
+        else assert.ok(installedText(dir, target, SKILL)?.includes(DEP.title));
+        assert.ok(statuses(dir).every(s => s.endsWith(' up-to-date')));
+      });
+    });
+
+    it('should skip only the rule whose paths are refused, on add and on update', async () => {
+      await withTempDirAsync(async dir => {
+        writeOverlayText(
+          dir,
+          `rules:
+  ${SCOPED.id}:
+    paths: [${PATHS.join(', ')}]
+  ${DEP.id}:
+    paths: ['../x/**']
+`,
+        );
+        await add(dir, target, [SCOPED.id, DEP.id]);
+        assert.deepEqual(scope(dir, target, SCOPED.id), [...PATHS].sort());
+        assert.equal(scope(dir, target, DEP.id), undefined);
+        await update(dir, target);
+        assert.equal(scope(dir, target, DEP.id), undefined);
+      });
+    });
+
+    it('should take over a hand edit that the overlay now writes, instead of skipping it as drifted', async () => {
+      await withTempDirAsync(async dir => {
+        const overlay = `rules:
+  ${SCOPED.id}:
+    paths: [${PATHS.join(', ')}]
+`;
+        const wanted = path.join(dir, 'wanted');
+        writeOverlayText(wanted, overlay);
+        await add(wanted, target, [SCOPED.id]);
+        const project = path.join(dir, 'project');
+        await add(project, target, [SCOPED.id]);
+        const file = loadManifest(project).entries.find(e => e.id === SCOPED.id)!.files[0]!.path;
+        fs.copyFileSync(path.join(wanted, file), path.join(project, file));
+        writeOverlayText(project, overlay);
+        await update(project, target);
+        assert.deepEqual(statuses(project), [`${SCOPED.id} up-to-date`]);
       });
     });
 

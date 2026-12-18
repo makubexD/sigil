@@ -48,8 +48,8 @@ appliesToRationale: >-
   points, one glob per source extension (some tools join globs with commas, so brace sets can't
   be used). Extension-scoped so it doesn't load for the wizard skill's own markdown or the
   installed rule and agent files. Validators are not globbed: a generic validat* pattern would
-  load these rules for every validation module in the project. Generic defaults: narrow them to
-  the project's wizard files after install.
+  load these rules for every validation module in the project. Generic defaults: fit them to
+  the project's wizard files after install with a `paths:` overlay.
 tags:
   - cli
   - wizard
@@ -87,4 +87,5 @@ change in the wizard, its entry point, or the commands and validators it uses.
 Before adding or changing a wizard question, step, terminal prompt, or the prompt layer, load the `wizard`
 skill in full (not pieces of it) and follow its mode; the same for design, audits, and refactors.
 A change is done when the `wizard-auditor` agent, or the skill's auditor brief, has checked it.
-The path globs that load this rule are generic defaults; narrow them to this project's layout.
+The path globs that load this rule are generic defaults: fit them to this project's layout with a
+`paths:` entry in `.sigil/overlays.yaml`, not by editing this file.

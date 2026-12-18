@@ -149,3 +149,25 @@ An independent review before merge found two ways around the guarantee, both fix
 Size: `src/overlays.ts` (one module, about 230 lines with its comments) plus a few lines in each
 caller; `update.ts` moved its entry selection to `update-entries.ts` to stay under the file-size
 limit. The CTO dissent still bounds the scope: rules and path narrowing only.
+
+## v2 (2026-12-17): `paths:` replaces globs
+
+**Need.** A rule's catalog globs name conventional folders (`**/cli/**/*.ts` for `shared/cli-rules`).
+A project whose command code lives elsewhere (`src/app/`, `src/core/front/`) gets the rule on none of
+it, and `scope:` can only put a prefix in front of those globs. The rule told consumers to "narrow the
+globs to this project's layout", but the only way was to edit the installed file, which `update` then
+skips as drifted for good. Field report: a CLI project where the rule never loaded for the files a new
+command touched.
+
+**Change.** An entry may give `paths:`, a list of globs that replaces the catalog's. This amends
+"it may narrow, never widen": `paths:` can widen a rule's file scope. That rule came from the
+dotnet/skills pilot, whose concern is permissions and defaults; a rule's scope decides only which
+files load it, never a tool or a permission. The CTO dissent's bound stays: rules and globs only, no
+manifest field (the overlay file is still the record).
+
+- Refused: both `scope:` and `paths:`; a glob that leaves the project (absolute, `.`, `..`), that a
+  target could split or escape (`,`, braces, `\`), a negation, a control character, more than 64
+  globs; a glob that matches every file; `paths:` on a rule the catalog loads for every file (no globs
+  or `**/*`), which Antigravity writes as `always_on` and would turn into an unattached `glob` file.
+- `update` takes over a file whose content already equals the fresh render, so a hand edit the
+  overlay now produces reads `up-to-date` instead of `skip-drifted`.

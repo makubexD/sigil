@@ -58,6 +58,8 @@ type FreshFileVerdict = 'unchanged' | 'skip-drifted' | 'write';
  * A fresh render that still matches the recorded hash is `unchanged` when the copy on disk
  * matches too; when the copy drifted, it is `skip-drifted` without `--force` and `write` with
  * it, so the user's request restores the catalog version even though the catalog never moved.
+ * A copy on disk that already equals the fresh render is `write` (it only re-records the hash):
+ * a hand edit that an overlay now produces, such as narrowed globs, is no longer drifted.
  */
 function classifyFreshFile(
   relPath: string,
@@ -71,6 +73,7 @@ function classifyFreshFile(
     return opts.force ? 'write' : 'skip-drifted';
   }
 
+  if (!isFileDrifted(fullPath, sha256(content))) return 'write';
   if (isFileDrifted(fullPath, recordedHash) && !opts.force) return 'skip-drifted';
 
   return 'write';

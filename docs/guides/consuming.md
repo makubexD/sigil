@@ -767,6 +767,30 @@ the file and run `sigil update` to change a scope; delete an entry (or the file)
   `typescript/ts-code-quality`) is not installed on its own, so an overlay on it changes nothing;
   narrow the rule that carries it.
 
+### Replace a rule's globs
+
+When the project's files sit outside every catalog glob (command code in `src/app/` rather than a
+`cli/` folder, for `shared/cli-rules`), a prefix can't help. Give `paths:` instead: the globs that
+replace the catalog's.
+
+```yaml
+rules:
+  shared/cli-rules:
+    paths: [src/cli/**/*.ts, src/app/**/*.ts]
+```
+
+It is applied, re-applied and widened back exactly like `scope:`, also for a rule a skill installs.
+
+- An entry has `scope:` or `paths:`, not both.
+- Each glob is relative and stays in the project: no leading `/`, drive letter, `.` or `..` segment.
+  No `,`, braces or `\` (some targets join globs with commas or read `\` as an escape), no leading
+  `!`, no control characters; at most 64 globs.
+- `paths:` that match every file (`**` or `**/*` alone) are refused: delete the entry instead. So is
+  `paths:` on a rule with no globs, which loads in every session by design.
+- Unlike `scope:`, `paths:` can widen a rule. It only decides which files load it.
+- If you already edited a rule's globs by hand, write the same globs as an overlay and run
+  `sigil update`: the file is taken over (`up-to-date`) instead of being skipped as drifted.
+
 ---
 
 ## Keep installs healthy over time

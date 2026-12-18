@@ -74,6 +74,46 @@ describe('parseOverlays', () => {
   });
 });
 
+describe('parseOverlays paths', () => {
+  it('should read a paths entry as the globs that replace the catalog ones', () => {
+    const { paths, scopes, refused } = overlaysOf({
+      [RULE]: { paths: ['src/app/**/*.ts', 'bin/x'] },
+    });
+    assert.deepEqual([...paths], [[RULE, ['src/app/**/*.ts', 'bin/x']]]);
+    assert.equal(scopes.size, 0);
+    assert.equal(refused.size, 0);
+  });
+
+  it('should refuse an entry that sets both scope and paths', () => {
+    const { refused } = overlaysOf({ [RULE]: { scope: ['src'], paths: ['src/**/*.ts'] } });
+    assert.match(refused.get(RULE) ?? '', /scope or paths, not both/);
+  });
+
+  it('should refuse only the entry whose paths a target could misread', () => {
+    const bad: Record<string, unknown> = {
+      'a/empty': { paths: [] },
+      'a/string': { paths: 'src/**' },
+      'a/absolute': { paths: ['/src/**/*.ts'] },
+      'a/drive': { paths: ['C:/src/**'] },
+      'a/dotdot': { paths: ['../src/**'] },
+      'a/dot': { paths: ['./src/**'] },
+      'a/comma': { paths: ['src/a.ts,src/b.ts'] },
+      'a/brace': { paths: ['src/**/*.{ts,js}'] },
+      'a/backslash': { paths: ['src\\**'] },
+      'a/negated': { paths: ['!src/**'] },
+      'a/control': { paths: ['src/**\n'] },
+      'a/blank': { paths: [''] },
+      'a/everywhere': { paths: ['**/*'] },
+      'a/long': { paths: Array.from({ length: 65 }, (_, i) => `d${i}/**`) },
+    };
+    const { paths, refused } = overlaysOf({ ...bad, [RULE]: { paths: ['src/**/*.ts'] } });
+    assert.deepEqual([...paths.keys()], [RULE]);
+    assert.deepEqual([...refused.keys()].sort(), Object.keys(bad).sort());
+    assert.match(refused.get('a/comma') ?? '', /','/);
+    assert.match(refused.get('a/everywhere') ?? '', /every file/);
+  });
+});
+
 describe('loadOverlays', () => {
   it('should return no overlays when the project has no overlay file', () => {
     withTempDir(dir => assert.equal(loadOverlays(dir).scopes.size, 0));
@@ -151,6 +191,49 @@ describe('withOverlays', () => {
     assert.match(ignored.get('typescript/ts-debugger') ?? '', /only rules/);
     assert.match(ignored.get('nope/missing') ?? '', /no such catalog rule/);
     assert.match(refused.get('x/odd') ?? '', /src\/\*\.ts/);
+  });
+});
+
+describe('withOverlays paths', () => {
+  it('should replace the catalog globs, also for a skill that loads the rule', async () => {
+    const resolved = await loadResolvedCatalog();
+    const before = resolved.byId.get(DEP)?.frontmatter.appliesTo;
+    const { resolved: overlaid, refused } = withOverlays(
+      resolved,
+      overlaysOf({ [DEP]: { paths: ['src/app/**/*.ts', 'src/cli/**/*.ts'] } }),
+    );
+    assert.deepEqual(overlaid.byId.get(DEP)?.frontmatter.appliesTo, [
+      'src/app/**/*.ts',
+      'src/cli/**/*.ts',
+    ]);
+    const dep = overlaid.byId.get(SKILL)?.resolvedRules?.find(r => r.id === DEP);
+    assert.equal(dep, overlaid.byId.get(DEP));
+    assert.deepEqual(resolved.byId.get(DEP)?.frontmatter.appliesTo, before);
+    assert.equal(refused.size, 0);
+  });
+
+  it('should refuse paths on a rule with no globs, which loads in every session', async () => {
+    const resolved = await loadResolvedCatalog();
+    const rule = resolved.byId.get(RULE)!;
+    const always = {
+      ...rule,
+      id: 'x/always',
+      frontmatter: { ...rule.frontmatter, appliesTo: undefined },
+    };
+    const catalog = {
+      ...resolved,
+      artifacts: [...resolved.artifacts, always],
+      byId: new Map([...resolved.byId, [always.id, always]]),
+    };
+    const { refused, ignored } = withOverlays(
+      catalog,
+      overlaysOf({
+        'x/always': { paths: ['src/**/*.ts'] },
+        'typescript/ts-debugger': { paths: ['src/**'] },
+      }),
+    );
+    assert.match(refused.get('x/always') ?? '', /every session by design/);
+    assert.match(ignored.get('typescript/ts-debugger') ?? '', /only rules/);
   });
 });
 

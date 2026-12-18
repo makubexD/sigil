@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Consumer overlays take `paths:`, globs that replace a rule's catalog globs, for a project whose files sit outside
   every catalog glob (`shared/cli-rules: { paths: [src/app/**/*.ts] }` in `.sigil/overlays.yaml`). `add`, `update` and
   `status` apply it like `scope:`, also to a rule a skill installs. Globs that leave the project, that a target could
-  split (`,`, braces, `\`), or that match every file are refused, and so is `paths:` on an always-loaded rule.
+  split (`,`, braces, `\`), or that match every file are refused, and so is `paths:` on a rule the catalog loads for every file.
   Decision record: `docs/decisions/consumer-overlays-2026-10.md` § v2.
 - Rules `shared/cli-routing` and `shared/wizard-routing`, loaded in every session (no `appliesTo`) and installed with
   the `cli` and `wizard` skills: load the skill in full before changing a command or the setup flow, and finish with

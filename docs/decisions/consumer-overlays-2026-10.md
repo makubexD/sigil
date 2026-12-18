@@ -167,8 +167,7 @@ manifest field (the overlay file is still the record).
 
 - Refused: both `scope:` and `paths:`; a glob that leaves the project (absolute, `.`, `..`), that a
   target could split or escape (`,`, braces, `\`), a negation, a control character, more than 64
-  globs; `paths:` matching every file; `paths:` on a rule with no globs (always loaded), which would
-  move it between a repo-wide file and its own on the targets that write one. `scope:` refuses that
-  rule too.
+  globs; a glob that matches every file; `paths:` on a rule the catalog loads for every file (no globs
+  or `**/*`), which Antigravity writes as `always_on` and would turn into an unattached `glob` file.
 - `update` takes over a file whose content already equals the fresh render, so a hand edit the
   overlay now produces reads `up-to-date` instead of `skip-drifted`.

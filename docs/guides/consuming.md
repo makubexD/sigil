@@ -785,8 +785,11 @@ It is applied, re-applied and widened back exactly like `scope:`, also for a rul
 - Each glob is relative and stays in the project: no leading `/`, drive letter, `.` or `..` segment.
   No `,`, braces or `\` (some targets join globs with commas or read `\` as an escape), no leading
   `!`, no control characters; at most 64 globs.
-- `paths:` that match every file (`**` or `**/*` alone) are refused: delete the entry instead. So is
-  `paths:` on a rule with no globs, which loads in every session by design.
+- A glob that matches every file (`**`, `**/*`, `**/**`) is refused: delete the entry instead. So is
+  `paths:` on a rule the catalog loads for every file (`shared/git`, or one with no globs): some
+  tools write those as always-on files, and a glob would stop them loading. Narrow those with
+  `scope:`.
+- Quote a glob that starts with `*` (`'*.ts'`): YAML reads a bare leading `*` as an alias.
 - Unlike `scope:`, `paths:` can widen a rule. It only decides which files load it.
 - If you already edited a rule's globs by hand, write the same globs as an overlay and run
   `sigil update`: the file is taken over (`up-to-date`) instead of being skipped as drifted.

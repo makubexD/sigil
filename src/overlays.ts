@@ -10,8 +10,8 @@
  * An entry may give `paths:` instead: a list of globs that replaces the catalog's, for a project whose files sit outside every catalog glob. Replacing can widen a rule as well as
  * narrow it; it only decides when the rule loads. A glob that a target could read as more than one
  * (`,`, braces, `\`), that leaves the project (absolute, `.` or `..`), or that loads the rule for
- * every file is refused, and so is `paths:` on a rule with no globs, one the catalog loads in every
- * session by design (`scope:` refuses it too).
+ * every file is refused, and so is `paths:` on a rule the catalog loads for every file (no globs, or
+ * `**` + `/*` alone): some targets write those as always-on files and would stop loading them.
  *
  * Each catalog glob `G` becomes `<prefix>/G` for every prefix. When `G` starts with the any-depth
  * segment (`**` then a slash), `<literal prefix>/G` matches a subset of what `G` matches by
@@ -50,10 +50,12 @@ const GLOB_SYNTAX = /[*?[\]{}!]/;
 const DIRECTORY_NAME = /^[\p{L}\p{M}\p{N}._@+-]+(?: [\p{L}\p{M}\p{N}._@+-]+)*$/u;
 const NARROWABLE_LEAD = '**/';
 const MAX_PATHS = 64;
+/** A glob that matches every file at any depth: `**`, `**` + `/**`…, optionally ending in `/*`. */
+const EVERY_FILE = /^\*\*(\/\*\*)*(\/\*)?$/;
 /** What a target could read as more than one glob, or as an escape or negation: `,` `{` `}` `\`. */
 const GLOB_SEPARATORS = /[,{}\\]/;
 // eslint-disable-next-line no-control-regex -- control characters are exactly what it refuses
-const CONTROL = /[\u0000-\u001f\u007f]/;
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufeff]/;
 
 /** The project's overlays: rule id → directory prefixes or replacing globs, and id → why its entry was refused. */
 export interface ProjectOverlays {
@@ -102,7 +104,7 @@ function entryPaths(paths: unknown): { paths: string[] } | { problem: string } {
     const problem = globProblem(glob);
     if (problem) return { problem: `paths '${JSON.stringify(glob).slice(1, -1)}' ${problem}` };
   }
-  if (appliesToEveryFile(paths as string[]))
+  if ((paths as string[]).some(glob => EVERY_FILE.test(glob)))
     return { problem: 'paths would load the rule for every file; delete the entry instead' };
   return { paths: paths as string[] };
 }
@@ -208,9 +210,8 @@ function replaceProblem(resolved: ResolvedCatalog, id: string): string | undefin
   const artifact = resolved.byId.get(id);
   if (!artifact) return 'no such catalog rule';
   if (artifact.kind !== 'rule') return `is a ${artifact.kind}; only rules can be narrowed`;
-  const globs = artifact.frontmatter.appliesTo as string[] | undefined;
-  if (!globs || globs.length === 0)
-    return 'has no globs: it loads in every session by design; paths cannot scope it';
+  if (appliesToEveryFile(artifact.frontmatter.appliesTo as string[] | undefined))
+    return 'loads for every file by design; use scope to narrow it, paths cannot replace its globs';
   return undefined;
 }
 

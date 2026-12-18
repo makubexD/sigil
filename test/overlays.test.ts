@@ -104,6 +104,9 @@ describe('parseOverlays paths', () => {
       'a/control': { paths: ['src/**\n'] },
       'a/blank': { paths: [''] },
       'a/everywhere': { paths: ['**/*'] },
+      'a/everywhere-mixed': { paths: ['src/a.ts', '**'] },
+      'a/everywhere-deep': { paths: ['**/**'] },
+      'a/next-line': { paths: ['src/\u0085x'] },
       'a/long': { paths: Array.from({ length: 65 }, (_, i) => `d${i}/**`) },
     };
     const { paths, refused } = overlaysOf({ ...bad, [RULE]: { paths: ['src/**/*.ts'] } });
@@ -212,7 +215,7 @@ describe('withOverlays paths', () => {
     assert.equal(refused.size, 0);
   });
 
-  it('should refuse paths on a rule with no globs, which loads in every session', async () => {
+  it('should refuse paths on a rule the catalog loads for every file', async () => {
     const resolved = await loadResolvedCatalog();
     const rule = resolved.byId.get(RULE)!;
     const always = {
@@ -229,10 +232,12 @@ describe('withOverlays paths', () => {
       catalog,
       overlaysOf({
         'x/always': { paths: ['src/**/*.ts'] },
+        'shared/git': { paths: ['src/**/*.ts'] },
         'typescript/ts-debugger': { paths: ['src/**'] },
       }),
     );
-    assert.match(refused.get('x/always') ?? '', /every session by design/);
+    assert.match(refused.get('x/always') ?? '', /every file by design/);
+    assert.match(refused.get('shared/git') ?? '', /every file by design/);
     assert.match(ignored.get('typescript/ts-debugger') ?? '', /only rules/);
   });
 });

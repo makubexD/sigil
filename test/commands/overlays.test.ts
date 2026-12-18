@@ -185,9 +185,30 @@ for (const target of TARGETS) {
 `,
         );
         await add(dir, target, [SKILL], true);
+        // A target that copies a skill's rules into the skill gives them no scope, so there is no
+        // glob to see there; the rule's text is still in the skill.
         if (depAsFile) assert.deepEqual(scope(dir, target, DEP.id), [...PATHS].sort());
         else assert.ok(installedText(dir, target, SKILL)?.includes(DEP.title));
         assert.ok(statuses(dir).every(s => s.endsWith(' up-to-date')));
+      });
+    });
+
+    it('should skip only the rule whose paths are refused, on add and on update', async () => {
+      await withTempDirAsync(async dir => {
+        writeOverlayText(
+          dir,
+          `rules:
+  ${SCOPED.id}:
+    paths: [${PATHS.join(', ')}]
+  ${DEP.id}:
+    paths: ['../x/**']
+`,
+        );
+        await add(dir, target, [SCOPED.id, DEP.id]);
+        assert.deepEqual(scope(dir, target, SCOPED.id), [...PATHS].sort());
+        assert.equal(scope(dir, target, DEP.id), undefined);
+        await update(dir, target);
+        assert.equal(scope(dir, target, DEP.id), undefined);
       });
     });
 

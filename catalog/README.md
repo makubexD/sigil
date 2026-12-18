@@ -93,6 +93,7 @@ and load rules and agents from the same families.
 | stack-skill | skill | — | `shared/cli`, `shared/wizard` | 7 | stack-<id> (one per stack); architecture (core); auditor (brief); contract (core); findings (core); testing (core); shared/cli: grammar, migration; shared/wizard: flow, readiness |
 | skill-auditor | agent | — | `shared/cli-auditor`, `shared/wizard-auditor` | — | — |
 | skill-rules | rule | — | `shared/cli-rules`, `shared/wizard-rules` | — | — |
+| skill-routing | rule | — | `shared/cli-routing`, `shared/wizard-routing` | — | — |
 | generic-code-reviewer | agent | — | `shared/code-reviewer` | — | — |
 | feature | skill | — | `shared/feature` | — | examples (examples) |
 | orchestration | rule | — | `shared/orchestration` | — | — |

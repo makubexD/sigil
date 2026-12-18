@@ -82,9 +82,10 @@ describe('KindEmitSpec.skipReason', () => {
       options: { projectDir: '.' },
     });
     assert.ok(files['.agents/skills/cli/SKILL.md']);
+    // The scoped rule is skipped; the always-loaded routing rule the skill also uses is written.
     assert.deepEqual(
       Object.keys(files).filter(file => file.startsWith('.cursor/rules/')),
-      [],
+      ['.cursor/rules/shared-cli-routing.mdc'],
     );
   });
 

@@ -5,7 +5,7 @@
   ".github/hooks/sigil.json": "d0b1b757f1e502dcf7cf2bc0eda0048a52732c3fadbd7d287442c7fef33eb0da",
   ".github/instructions/angular-ng-conventions.instructions.md": "b2692e41f79e26e87fb4f676c362a5f713a278b7f98efa1890c4b39c7a7af9bc",
   ".github/prompts/shared-explain-diff.prompt.md": "cb069c425ec23b81fbf039c9b66fee78a892ecd8fa7673b219757c62eb02b380",
-  ".github/skills/cli/SKILL.md": "87340a65b132a2563fdd2aedd01d6e9608643a45491f4780d0a3d3e068d21d17",
+  ".github/skills/cli/SKILL.md": "643493d31ab34eec6c51feb15a06819fc364ad8a68d65e30a870ad06311bd4d7",
   ".github/skills/cli/references/architecture.md": "41a44180eaefbe2754b238b8e6a138b460747f6bcf5255e458cf58cadb5d3f4f",
   ".github/skills/cli/references/auditor.md": "465959572a2b35404c7ed6aead162c194a85a42bfedb470ee144eb51cad3fd95",
   ".github/skills/cli/references/contract.md": "02bc9d742a5f0575578ec2b2fa07a3a64ff435e1ac3265ddbe13cb74a8b6616f",
@@ -21,6 +21,6 @@
   ".github/skills/cs-generate-tests/SKILL.md": "294210f8d3425af1cbf8a2ddeee790becd453de95e77312c71ce6cffb18dc987",
   ".github/skills/ts-release/SKILL.md": "2494558bbe01970706f5882f7fde496226d88f69a1ba69d8da862db8345fc3f2",
   ".mcp.json": "385e29df22bbd9de40c8cec8b18e495c15ef267e5432a1a030c355358956b4b5",
-  ".sigil/manifest.json": "fee9cec0fb1991fefe636c25c1ff56d4a5db1cd7de2ae03407f62e45f40e6544",
+  ".sigil/manifest.json": "68cb78efacde4b929b9cc478a8465ff273348109f3da2a6ac182ba7f80f41053",
   ".vscode/mcp.json": "d1f02306f87cf2d84c19d291028eecf07f15fdf0bf14ac17ef028c481a823f77"
 }

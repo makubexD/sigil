@@ -34,6 +34,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = {
   review: join(here, '..', 'code-quality', 'fixture-review'),
   workspace: join(here, 'fixture-workspace'),
+  launch: join(here, '..', 'wizard', 'fixture'),
   empty: null,
 };
 const args = process.argv.slice(2);

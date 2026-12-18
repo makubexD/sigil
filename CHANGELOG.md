@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Rules `shared/cli-routing` and `shared/wizard-routing`, loaded in every session (no `appliesTo`) and installed with
+  the `cli` and `wizard` skills: load the skill in full before changing a command or the setup flow, and finish with
+  its auditor (Cursor now writes `.cursor/rules/shared-cli-routing.mdc` for `cli`, which wrote no rule there before).
+  A field report found neither skill called while a command was added to an existing CLI. Skill-firing
+  probe S3 (`test/evals/skill-firing/results.md`) reproduced it on Opus, which fired `cli` on 1 of 6 change requests
+  on master, and 6 of 6 with the routing rules, with no other prompt losing a run (24 of 24).
 - `sigil add` and `sigil status` note an installed skill that duplicates a command or skill the project already had
   (#212): the same name, or the name without its language prefix, such as `py-generate-tests` beside
   `.claude/commands/generate-tests.md`. It looks in the folder the skill was written to and, for Claude Code, in
@@ -20,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `cli-rules` and `wizard-rules` end with "before adding or changing …, load the skill in full", where they said
+  "for design, audits, and refactors": building was the case left out. The `cli` and `wizard` skills say a change is
+  not done until the auditor pass ran, a narrow `cli` change gets that pass too, and adding one command whose syntax
+  the user didn't give is `build`.
+- The `wizard` skill treats a hand-written prompter as a recorded choice, not a prompt library: the design names it
+  next to the stack file's library, and a deferred upgrade goes in the project's plan with the condition that starts
+  it. The wizard auditor reads the project's plans for such deferred steps.
 - `ts-code-quality`, `ts-project-layout` and `ts-dependencies` are cut to the lines the baseline screens did not show the model
   already follows (#226): the error-handling slot of `ts-code-quality`, and most of the other two (5.6 to 2.7 KB and 4.0 to 1.9 KB).
   Kept: what changed behaviour, and what no request tests.

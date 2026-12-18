@@ -524,6 +524,10 @@ families:
     kind: rule
     keys: [appliesTo, appliesToRationale]
     members: [shared/cli-rules, shared/wizard-rules]
+  # Always-loaded pointers to a skill: no appliesTo, so every session sees them.
+  - id: skill-routing
+    kind: rule
+    members: [shared/cli-routing, shared/wizard-routing]
   # A reviewer for languages with no namespace (layout standard, case a).
   - id: generic-code-reviewer
     kind: agent

@@ -111,15 +111,10 @@ Omit tiers with no findings.
 
 ### Dependencies (TypeScript)
 
-## Commit the Lockfile
+## Lockfile
 
-Commit `package-lock.json` (or the project's lock file) to version control. It is the reproducibility
-guarantee: everyone on the team and every CI run installs the exact same transitive graph. Use
-`npm ci` in CI — it installs from the lockfile and fails if `package.json` and `package-lock.json`
-are out of sync.
-
-Never hand-edit the lockfile. If a transitive dependency needs to be pinned, use `overrides` in
-`package.json`:
+Commit `package-lock.json` (or the project's lock file) and use `npm ci` in CI. Never hand-edit the
+lockfile. To pin a transitive dependency, use `overrides` in `package.json`:
 
 ```json
 {
@@ -129,71 +124,33 @@ Never hand-edit the lockfile. If a transitive dependency needs to be pinned, use
 }
 ```
 
-See `ts-npm` for the full lockfile + security workflow.
-
-## Separate `dependencies` from `devDependencies`
-
-| Category | Location | Installed in production? |
-|---|---|---|
-| Runtime libraries | `dependencies` | Yes |
-| Type declarations (`@types/*`) | `devDependencies` | No |
-| Test runners, linters, compilers, build tools | `devDependencies` | No |
-| Optional peer deps | `peerDependencies` / `optionalDependencies` | As declared |
-
-Never install dev tools in a production image or bundle. A runtime package that leaks into
-`devDependencies` will cause missing-module errors in production.
+See `ts-npm` for the full lockfile + security workflow. Optional peer deps go in `peerDependencies` or
+`optionalDependencies`.
 
 ## Prefer Node Built-Ins
 
-Check whether the Node.js standard library already provides what you need before reaching for an npm
-package. Common built-in replacements:
-
-| Need | Built-in |
-|---|---|
-| File I/O | `node:fs`, `node:fs/promises` |
-| Paths | `node:path` |
-| Crypto / random | `node:crypto` |
-| HTTP client | global `fetch` (Node 18+) |
-| Streams | `node:stream`, `node:stream/promises` |
-| Deep clone | `structuredClone` |
-| Cancellation | `AbortController` / `AbortSignal` |
-| URL parsing | `URL` / `URLSearchParams` |
-| Assertions | `node:assert` |
-
-If a built-in covers ≥ 80% of the use case, prefer it. Adding a dependency for a single utility
-function is usually not worth the maintenance, security, and bundle cost.
+For files, paths, streams, URLs and assertions use the built-ins (`node:fs`, `node:path`,
+`node:stream`, `URL`, `node:assert`) rather than a package. If a built-in covers ≥ 80% of the use
+case, prefer it.
 
 ## Vet Before Adding
 
-Before adding any package, confirm:
-
-1. **Actively maintained** — recent releases, issues addressed, not archived.
-2. **CVEs** — run `npm audit` after adding; check the advisory database.
-3. **Types** — does the package bundle `.d.ts` declarations? If not, does `@types/<pkg>` exist? If
-   neither exists, adding the package requires ambient declarations or `any` casts.
-4. **ESM / CJS compatibility** — does the package's `exports` map support your module system?
-5. **Transitive footprint** — `npm install <pkg> --dry-run` to preview what else gets added.
-6. **License** — MIT/Apache/BSD are typically acceptable; GPL/AGPL require legal review for
-   commercial projects; unlicensed packages are a risk.
-
+After adding a package, run `npm audit` and check the advisory database. Confirm the `exports` map
+supports your module system, and preview what else it pulls in with `npm install <pkg> --dry-run`.
 See `/ts-add-package` to run the vet-and-wire flow interactively.
-
-## Remove Unused Dependencies
-
-Audit with `depcheck` or `knip` after deleting code that used an import. Remove the package from
-`package.json` and run `npm install` to update the lockfile. Dead entries in `package.json` add
-install time, audit surface, and signal-to-noise ratio problems in reviews.
 
 ## Dependency Updates
 
-Keep dependencies current. Automated update PRs (Dependabot, Renovate) that run the full test suite
-are the lowest-friction path. Never merge a dependency update without running the project's full
-quality gate — discover it from `package.json` scripts (`check`/`validate`/`ci`), or fall back to
-type-check + lint + `scripts.test` (whatever runner that resolves to; never assume Vitest
-specifically). A major-version bump is a code-change opportunity, not just a version bump — read
-the migration guide before merging.
+Automated update PRs (Dependabot, Renovate) that run the full test suite are the lowest-friction path.
+Never merge a dependency update without running the project's full quality gate — discover it from
+`package.json` scripts (`check`/`validate`/`ci`), or fall back to type-check + lint + `scripts.test`
+(whatever runner that resolves to; never assume Vitest specifically). A major-version bump is a
+code-change opportunity, not just a version bump — read the migration guide before merging.
 
 ### npm (TypeScript)
+
+This rule names npm's commands and files. In a repo whose lockfile is `bun.lock`, `pnpm-lock.yaml` or `yarn.lock`,
+apply each point with that tool's equivalent, and never run `npm install` there: it writes a second lockfile.
 
 ## Lockfile Integrity
 
@@ -331,147 +288,10 @@ Before publishing a package:
 
 ### Security (TypeScript)
 
-## Secrets and Credentials
+## Security
 
-Never embed secrets, API keys, tokens, passwords, or connection strings in source code, config files
-committed to the repo, log messages, exceptions, or `toString()` / `JSON.stringify()` output.
-
-Read secrets from environment variables or a secrets manager at startup:
-
-```typescript
-// Correct — read from env, fail fast with a clear message
-const apiToken = process.env.API_TOKEN;
-if (!apiToken) throw new Error("API_TOKEN environment variable is required");
-
-// Avoid — hardcoded fallback makes the "missing" state silently use a real secret
-const apiToken = process.env.API_TOKEN ?? "dev-token-1234";
-```
-
-Document required environment variables in `.env.example` with placeholder values only (never real
-values). Never commit `.env` files — add them to `.gitignore`. See `ts-git` for the full history
-hygiene invariant.
-
-## Shell Injection
-
-Never build shell commands by concatenating or interpolating untrusted input. Use
-`child_process.execFile` or `child_process.spawn` with an argument array — they do not invoke a shell:
-
-```typescript
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-const execFileAsync = promisify(execFile);
-
-// Correct — argument array, no shell
-const { stdout } = await execFileAsync("git", ["log", "--oneline", branch]);
-
-// Avoid — shell interpolation, command injection
-const { stdout } = await exec(`git log --oneline ${branch}`);  // branch could be "; touch /tmp/pwned"
-```
-
-Avoid `child_process.exec` and `child_process.execSync` with any untrusted input, and never pass
-`shell: true` to `spawn` with dynamic arguments.
-
-## Path Traversal
-
-Validate user-supplied paths against an allowed root before using them. Resolve the path first —
-relative components (`../`) are expanded — then assert it starts with the allowed prefix:
-
-```typescript
-import path from "node:path";
-
-function safeReadFile(userPath: string, allowedRoot: string): string {
-  const resolved = path.resolve(allowedRoot, userPath);
-  if (!resolved.startsWith(path.resolve(allowedRoot) + path.sep)) {
-    throw new Error(`Path traversal attempt: ${userPath}`);
-  }
-  return fs.readFileSync(resolved, "utf8");
-}
-```
-
-## Unsafe Deserialization and Untrusted Input
-
-Never use `eval`, `new Function(code)`, or `vm.runInNewContext` on data from external sources.
-`JSON.parse` is safe for data, but validate the parsed shape with a schema library (zod, valibot,
-arktype) before consuming it as a typed object — `JSON.parse` returns `any` and bypasses all
-compile-time checks:
-
-```typescript
-import { z } from "zod";
-
-const EventSchema = z.object({ id: z.string(), start: z.string() });
-
-const parsed = EventSchema.parse(JSON.parse(rawBody)); // throws ZodError on invalid shape
-```
-
-Never deserialize untrusted YAML with a schema that constructs JavaScript types (functions,
-regexps). `js-yaml` 4+ `yaml.load(input)` is safe by default; on 3.x the default `load` is not, so
-upgrade. Pass `{ schema: yaml.JSON_SCHEMA }` when only JSON-compatible values are expected.
-
-## Prototype Pollution
-
-Guard object-merging and property-setting operations against `__proto__`, `constructor`, and
-`prototype` key injection — these can poison the prototype chain and affect all objects in the
-process:
-
-```typescript
-// Correct — Object.create(null) gives a prototype-free map; or check for forbidden keys
-function safeMerge<T extends object>(target: T, source: Record<string, unknown>): T {
-  for (const key of Object.keys(source)) {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
-    (target as Record<string, unknown>)[key] = source[key];
-  }
-  return target;
-}
-```
-
-When building lookup maps from external data, use `Object.create(null)` rather than `{}` to avoid
-inheriting `Object.prototype` properties.
-
-## Secure Randomness
-
-Use `crypto.randomBytes` / `crypto.randomUUID` (Node built-in) for security-sensitive values:
-session IDs, CSRF tokens, API keys, nonces. `Math.random()` is not cryptographically secure and
-must not be used for any secret or identifier.
-
-```typescript
-import { randomBytes, randomUUID } from "node:crypto";
-
-const sessionId = randomUUID();                   // 128-bit random UUID
-const token = randomBytes(32).toString("hex");    // 256-bit hex token
-```
-
-## Timing-Safe Comparison
-
-Compare secrets, HMACs, and tokens with `crypto.timingSafeEqual` — a byte-by-byte constant-time
-comparison. Normal `===` short-circuits on the first differing byte, leaking timing information
-that can be used to reconstruct secrets:
-
-```typescript
-import { timingSafeEqual, createHmac } from "node:crypto";
-
-function verifyHmac(payload: Buffer, receivedSig: string, secret: string): boolean {
-  const expected = createHmac("sha256", secret).update(payload).digest();
-  const received = Buffer.from(receivedSig, "hex");
-  if (expected.length !== received.length) return false;
-  return timingSafeEqual(expected, received);
-}
-```
-
-## Network I/O
-
-Always set a request timeout. Use `AbortSignal.timeout(ms)` (Node 18+) or an `AbortController`
-with `clearTimeout` to prevent requests from hanging indefinitely:
-
-```typescript
-const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
-```
-
-Never disable TLS certificate verification (`rejectUnauthorized: false`) outside of local test
-environments, and never leave it in production code without a documented justification guarded by
-an environment variable.
-
-Allowlist redirect targets and outbound URLs when a service makes requests on behalf of user input
-(SSRF). Where a block list is unavoidable, check the resolved address, not the hostname, and connect
-to that address so a re-resolution cannot swap it. Reject private IP ranges: loopback, `10.x`,
-`172.16-31.x`, `192.168.x`, link-local `169.254.x` (cloud metadata), `0.0.0.0`, and their IPv6
-equivalents. Reject non-HTTP/HTTPS schemes unless explicitly required.
+- No secrets in source, committed config, logs, error messages or `JSON.stringify` output. Commit `.env.example`
+  with placeholders, never `.env`.
+- Compare secrets with `crypto.timingSafeEqual` after a length check, never `===`.
+- Always set a request timeout. Use `AbortSignal.timeout(ms)` on every outbound `fetch`.
+- YAML: `js-yaml` 4+ `load`; upgrade from 3.x.

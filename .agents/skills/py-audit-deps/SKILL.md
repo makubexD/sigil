@@ -164,188 +164,45 @@ bump is a code-change opportunity — read the changelog before merging, not jus
 
 ### Packaging (Python)
 
-## Build Backend
+## Audit the Locked Set
 
-Declare a PEP 517/518 build backend explicitly — never rely on an implicit legacy `setup.py` build.
-`hatchling` (simple, fast, no plugin sprawl) or `setuptools` (broadest ecosystem compatibility) are
-both reasonable defaults; `poetry-core` if the project already uses Poetry for dependency
-management:
-
-```toml
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-```
-
-## Single-Source the Version
-
-Never hand-maintain the version string in two places. Read it from a single source — package
-`__init__.py`'s `__version__`, or derive it from git tags via `hatch-vcs`/`setuptools-scm` — and let
-the build backend pick it up:
-
-```toml
-[tool.hatch.version]
-source = "vcs"   # derives the version from the latest git tag
-```
-
-A hardcoded `version = "1.2.0"` in `pyproject.toml` that drifts from the actual git tag or
-`__init__.py` value is a common source of "which version is this really" bugs.
-
-## Source Distribution and Wheel
-
-Build both a source distribution (`sdist`, for platforms without prebuilt wheels and for supply-chain
-transparency) and a wheel (`whl`, the installable binary format):
-
-```bash
-uv build          # produces dist/*.tar.gz (sdist) and dist/*.whl (wheel)
-python -m build   # equivalent, backend-agnostic invocation
-```
-
-Verify the sdist actually contains everything needed to build (`MANIFEST.in` or
-`[tool.hatch.build]` include rules) — a wheel-only release that omits the sdist blocks users who
-need to build from source (uncommon platforms, security review).
-
-## Publish to PyPI
-
-Use `twine` or `uv publish` with a scoped API token (project-scoped, not account-wide) stored as a
-CI secret — never a personal password. Prefer **Trusted Publishing** (PyPI's OIDC-based flow for
-GitHub Actions) over long-lived API tokens where the CI platform supports it — it eliminates the
-stored-secret entirely.
-
-```bash
-uv build
-uv publish --token "$PYPI_TOKEN"   # or trusted publishing, no token needed
-```
-
-Always publish to **TestPyPI** first for a new package or a packaging-mechanics change, to confirm
-the metadata and file layout render correctly before the real release.
-
-## Audit Before Release
-
-Run `pip-audit` against the locked dependency set before cutting a release — it checks the resolved
-environment against the PyPA advisory database:
+Run `pip-audit` against the locked dependency set before a release or a deploy; it checks the
+resolved environment against the PyPA advisory database:
 
 ```bash
 uv export --format requirements-txt | pip-audit -r -
 ```
 
-See `py-audit-deps` for the full automated dependency-audit skill and `py-release` for the complete
-release-preparation workflow this rule's mechanics feed into.
+See `py-audit-deps` for the full dependency audit.
 
-## `py.typed` Marker
+## Published Packages Only
 
-If the package ships type hints (it should), include an empty `py.typed` marker file and declare it
-in the build backend's package-data config — without it, type checkers treat the installed package
-as untyped even though the source has annotations.
+The rest of this rule applies only to a project that is built and published as a package: its
+`pyproject.toml` has a `[build-system]` table and a release uploads it to an index. An application
+that is deployed as a container, a service or a script needs none of it: never add a build backend,
+a `py.typed` marker or a publish step to one.
+
+- **Build backend.** Declare a PEP 517 backend in `[build-system]` (`hatchling`, `setuptools`, or
+  `poetry-core` when the project already uses Poetry); never rely on an implicit `setup.py` build.
+- **One version source.** Read the version from one place (`__version__`, or git tags through
+  `hatch-vcs` / `setuptools-scm`); a hand-kept `version =` in `pyproject.toml` drifts from the tag.
+- **sdist and wheel.** Build both (`uv build` or `python -m build`) and check that the sdist holds
+  everything needed to build from source.
+- **Publishing.** Prefer PyPI Trusted Publishing (OIDC) over a stored token; otherwise use a
+  project-scoped API token kept as a CI secret, never a personal password. Publish to TestPyPI first
+  for a new package or a change to packaging.
+- **`py.typed`.** A package that ships type hints includes an empty `py.typed` marker and declares
+  it as package data, or type checkers treat the installed package as untyped.
+
+See `py-release` (python-library pack) for the release workflow.
 
 ### Security (Python)
 
-## Secrets and Credentials
+## Security
 
-Never embed secrets, API keys, tokens, passwords, or connection strings in source, committed config
-files, log messages, exceptions, or `__repr__`/`__str__` output. Load them from environment
-variables via `pydantic-settings` (see `py-project-layout`) and fail fast if a required one is
-missing:
-
-```python
-# Correct — fails fast with a clear message
-api_token = os.environ["API_TOKEN"]  # raises KeyError, not a silent None
-
-# Avoid — silent fallback masks a missing-secret misconfiguration
-api_token = os.environ.get("API_TOKEN", "dev-token-1234")
-```
-
-Never commit `.env` files with real values — commit `.env.example` with placeholders only.
-
-## Shell Injection
-
-Never build shell commands via string concatenation or f-strings with untrusted input. Use
-`subprocess.run` with an argument list and `shell=False` (the default):
-
-```python
-# Correct — argument list, no shell interpretation
-subprocess.run(["git", "log", "--oneline", branch], check=True)
-
-# Wrong — shell=True with interpolated input enables command injection
-subprocess.run(f"git log --oneline {branch}", shell=True)
-```
-
-## SQL Injection
-
-Always use parameterized queries — never format or concatenate user input into SQL text, even for
-"internal" tools:
-
-```python
-# Correct — parameterized, driver escapes safely
-cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
-
-# With SQLAlchemy — bound parameters, never raw string formatting
-stmt = select(User).where(User.id == user_id)
-
-# Wrong — string formatting builds the query with untrusted input inline
-cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")
-```
-
-## Unsafe Deserialization
-
-`pickle.load`/`pickle.loads` on untrusted input is arbitrary code execution — never deserialize
-pickle data from an external source, a queue message, or a cache you don't fully control. Prefer
-`json`, or `msgpack`/`orjson` for binary, for any data crossing a trust boundary.
-
-`yaml.load` with the default `Loader` can construct arbitrary Python objects from a crafted
-document — always use `yaml.safe_load` (or `yaml.load(stream, Loader=yaml.SafeLoader)`) for any
-YAML from outside the codebase.
-
-`eval`/`exec` on data from an external source is banned outright — there is no safe way to sandbox
-it in pure Python. `ast.literal_eval` is the safe alternative for parsing a Python literal.
-
-## Path Traversal
-
-Validate a user-supplied path against an allowed root using `Path.resolve()` before use:
-
-```python
-def safe_read(user_path: str, allowed_root: Path) -> str:
-    resolved = (allowed_root / user_path).resolve()
-    if not resolved.is_relative_to(allowed_root.resolve()):
-        raise ValueError(f"Path traversal attempt: {user_path}")
-    return resolved.read_text()
-```
-
-## Secure Randomness
-
-Use the `secrets` module — never `random` — for anything security-sensitive: tokens, session IDs,
-password reset codes.
-
-```python
-import secrets
-
-token = secrets.token_urlsafe(32)       # URL-safe random token
-session_id = secrets.token_hex(16)      # hex random session id
-```
-
-`random.random()`/`random.choice()` are deterministic given a known seed and must never be used for
-a secret or identifier.
-
-## Timing-Safe Comparison
-
-Compare secrets, HMACs, and tokens with `hmac.compare_digest` — normal `==` short-circuits on the
-first differing byte, leaking timing information usable to reconstruct a secret byte-by-byte.
-
-```python
-import hmac
-
-if not hmac.compare_digest(expected_signature, received_signature):
-    raise InvalidSignatureError()
-```
-
-## Network I/O Timeouts
-
-Every outbound HTTP call must set an explicit timeout — `httpx`/`requests` calls without one can
-hang indefinitely on a slow or malicious server:
-
-```python
-async with httpx.AsyncClient(timeout=5.0) as client:
-    response = await client.get(url)
-```
-
-Never disable TLS certificate verification (`verify=False`) outside local test environments.
+- No secrets in source, committed config, logs, exceptions or `__repr__`. Read them from the environment
+  (`pydantic-settings` or `os.environ["NAME"]`) and fail fast; no `os.environ.get("TOKEN", "dev-token")` fallback.
+  Commit `.env.example` with placeholders, never `.env`.
+- No `pickle` from outside your control, `yaml.safe_load` (or `Loader=yaml.SafeLoader`), never plain `yaml.load`, no `eval`/`exec` on external data
+  (`ast.literal_eval` for literals).
+- Every outbound HTTP call sets a timeout; never `verify=False` outside local tests.

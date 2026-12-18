@@ -1,12 +1,12 @@
 ---
 name: react-generate-tests
-description: "Use when adding or reviewing tests for React components. Covers React Testing Library, user-event, async queries, mocking, and accessibility assertions."
+description: "Write or review tests for React components — React Testing Library, user-event, async queries, mocking, and accessibility assertions."
 allowed-tools: "Read Edit Write Bash Grep Glob"
 ---
 
 ## When to Use
 
-Use when adding, updating, or reviewing tests for a React component — e.g. "write tests for UserCard", "test this form submission", "check accessibility in this component's tests". Covers React Testing Library queries, user-event interactions, async queries, mocking, and accessibility assertions.
+Use when adding, updating, or reviewing tests for a React component — e.g. "write tests for UserCard", "test this form submission", "check accessibility in this component's tests".
 
 **Arguments:** [component-file] (optional)
 

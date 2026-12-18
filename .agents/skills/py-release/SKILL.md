@@ -136,100 +136,44 @@ API compat: <py-api-compat-reviewer SemVer recommendation, or "not run">
 
 ### Conventions (Python)
 
-- **Type hints everywhere.** Annotate every function signature and public variable. Use `from __future__ import annotations` for forward references. Use `X | None` (Python 3.10+) instead of `Optional[X]`.
-- **Dataclasses and typed dicts over plain dicts.** Prefer `@dataclass` or `TypedDict` for structured data. Plain dicts with string keys are not self-documenting.
-- **f-strings for formatting.** Use f-strings (`f"{value}"`) not `%` formatting or `.format()`.
-- **Comprehensions over `map`/`filter`.** List, dict, and set comprehensions are more Pythonic and readable. Avoid `lambda` in `map`/`filter` — use a comprehension instead.
-- **Context managers for resources.** Use `with` for files, database connections, locks — anything that needs cleanup.
-- **`pathlib.Path` not `os.path`.** Use `pathlib` for all file system operations.
-- **Avoid mutable default arguments.** Never use `def f(lst=[])` — use `def f(lst=None)` and initialise inside the function.
-- **Single-responsibility imports.** One import per line. Alphabetise within groups: stdlib → third-party → local. Use `isort` or `ruff` to automate.
-- **Raise specific exceptions.** Raise `ValueError`, `TypeError`, or a custom subclass — not bare `Exception` or `BaseException`.
-- **No bare `except`.** Always specify the exception type(s): `except (ValueError, KeyError)`. Bare `except` swallows `KeyboardInterrupt` and `SystemExit`.
-- **Prefer `logging` over `print`.** Use the `logging` module for any output that is not user-facing. Configure a logger per module: `logger = logging.getLogger(__name__)`.
-- **PEP 8 naming.** Follow the table below; `ruff`'s `N` (pep8-naming) rules enforce it.
-
-| Symbol | Style | Example |
-|---|---|---|
-| Functions, methods, variables, parameters | `snake_case` | `parse_ics`, `daily_cap_hours` |
-| Classes, exceptions, `Protocol`s, type aliases | `PascalCase` | `CalendarEvent`, `ParseError` |
-| Module-level constants | `UPPER_SNAKE` | `MAX_RETRY_COUNT`, `DEFAULT_TIMEZONE` |
-| Modules and packages | short `snake_case` | `calendar_parser.py`, `reporting/` |
-| Internal (non-public) names | leading `_` | `_to_utc`, `self._cache` |
-| Type variables | `T` or short `PascalCase` | `T`, `KT`, `T_co` |
+- Annotate every function signature and public variable; `X | None`, not `Optional[X]`.
+- Structured data is a `@dataclass` or `TypedDict`, not a dict with string keys.
+- No mutable default arguments: `def f(items=None)` and set it inside.
+- `with` for anything that needs cleanup; `pathlib.Path`, not `os.path`.
+- Raise a specific exception (`ValueError`, a custom subclass), never bare `Exception`.
+- PEP 8 names (`snake_case`, `PascalCase` classes, `UPPER_SNAKE` constants, `_private`), enforced by `ruff`'s `N`
+  rules; imports sorted stdlib, third-party, local by `ruff`/`isort`.
 
 ### Packaging (Python)
 
-## Build Backend
+## Audit the Locked Set
 
-Declare a PEP 517/518 build backend explicitly — never rely on an implicit legacy `setup.py` build.
-`hatchling` (simple, fast, no plugin sprawl) or `setuptools` (broadest ecosystem compatibility) are
-both reasonable defaults; `poetry-core` if the project already uses Poetry for dependency
-management:
-
-```toml
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-```
-
-## Single-Source the Version
-
-Never hand-maintain the version string in two places. Read it from a single source — package
-`__init__.py`'s `__version__`, or derive it from git tags via `hatch-vcs`/`setuptools-scm` — and let
-the build backend pick it up:
-
-```toml
-[tool.hatch.version]
-source = "vcs"   # derives the version from the latest git tag
-```
-
-A hardcoded `version = "1.2.0"` in `pyproject.toml` that drifts from the actual git tag or
-`__init__.py` value is a common source of "which version is this really" bugs.
-
-## Source Distribution and Wheel
-
-Build both a source distribution (`sdist`, for platforms without prebuilt wheels and for supply-chain
-transparency) and a wheel (`whl`, the installable binary format):
-
-```bash
-uv build          # produces dist/*.tar.gz (sdist) and dist/*.whl (wheel)
-python -m build   # equivalent, backend-agnostic invocation
-```
-
-Verify the sdist actually contains everything needed to build (`MANIFEST.in` or
-`[tool.hatch.build]` include rules) — a wheel-only release that omits the sdist blocks users who
-need to build from source (uncommon platforms, security review).
-
-## Publish to PyPI
-
-Use `twine` or `uv publish` with a scoped API token (project-scoped, not account-wide) stored as a
-CI secret — never a personal password. Prefer **Trusted Publishing** (PyPI's OIDC-based flow for
-GitHub Actions) over long-lived API tokens where the CI platform supports it — it eliminates the
-stored-secret entirely.
-
-```bash
-uv build
-uv publish --token "$PYPI_TOKEN"   # or trusted publishing, no token needed
-```
-
-Always publish to **TestPyPI** first for a new package or a packaging-mechanics change, to confirm
-the metadata and file layout render correctly before the real release.
-
-## Audit Before Release
-
-Run `pip-audit` against the locked dependency set before cutting a release — it checks the resolved
-environment against the PyPA advisory database:
+Run `pip-audit` against the locked dependency set before a release or a deploy; it checks the
+resolved environment against the PyPA advisory database:
 
 ```bash
 uv export --format requirements-txt | pip-audit -r -
 ```
 
-See `py-audit-deps` for the full automated dependency-audit skill and `py-release` for the complete
-release-preparation workflow this rule's mechanics feed into.
+See `py-audit-deps` for the full dependency audit.
 
-## `py.typed` Marker
+## Published Packages Only
 
-If the package ships type hints (it should), include an empty `py.typed` marker file and declare it
-in the build backend's package-data config — without it, type checkers treat the installed package
-as untyped even though the source has annotations.
+The rest of this rule applies only to a project that is built and published as a package: its
+`pyproject.toml` has a `[build-system]` table and a release uploads it to an index. An application
+that is deployed as a container, a service or a script needs none of it: never add a build backend,
+a `py.typed` marker or a publish step to one.
+
+- **Build backend.** Declare a PEP 517 backend in `[build-system]` (`hatchling`, `setuptools`, or
+  `poetry-core` when the project already uses Poetry); never rely on an implicit `setup.py` build.
+- **One version source.** Read the version from one place (`__version__`, or git tags through
+  `hatch-vcs` / `setuptools-scm`); a hand-kept `version =` in `pyproject.toml` drifts from the tag.
+- **sdist and wheel.** Build both (`uv build` or `python -m build`) and check that the sdist holds
+  everything needed to build from source.
+- **Publishing.** Prefer PyPI Trusted Publishing (OIDC) over a stored token; otherwise use a
+  project-scoped API token kept as a CI secret, never a personal password. Publish to TestPyPI first
+  for a new package or a change to packaging.
+- **`py.typed`.** A package that ships type hints includes an empty `py.typed` marker and declares
+  it as package data, or type checkers treat the installed package as untyped.
+
+See `py-release` (python-library pack) for the release workflow.

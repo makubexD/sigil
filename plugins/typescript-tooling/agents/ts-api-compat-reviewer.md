@@ -1,6 +1,6 @@
 ---
 name: ts-api-compat-reviewer
-description: "Use to review whether bumping a package's major version, or any other change, will break downstream consumers — public API and type-surface compatibility for published npm packages before a release. Makes no edits (Bash is read-only by instruction, not sandboxed); returns a Breaking/Behavioral/Compatible tiered report with a SemVer recommendation. Specializes in what callers see: exported types, the exports map, and runtime-behavioral contracts. Use before any release that could affect downstream consumers (TypeScript)."
+description: "Use to review whether a major-version bump or change will break downstream consumers (public API of published TypeScript npm packages). Makes no edits (Bash read-only by instruction); returns a Breaking/Behavioral/Compatible report with a SemVer call. Use before release."
 tools: Read, Grep, Glob, Bash
 ---
 

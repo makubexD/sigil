@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "angular-starter",
   "displayName": "Angular Starter",
-  "version": "0.10.0",
-  "description": "Complete setup for Angular development. Includes generate-tests and generate-component skills plus their deps. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+  "version": "0.11.0",
+  "description": "The smallest Angular setup: the ng-code-reviewer and ng-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add angular-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
   "author": {
     "name": "Sigil",
     "url": "https://github.com/makubexD/sigil#readme"

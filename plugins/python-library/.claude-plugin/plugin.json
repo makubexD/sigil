@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "python-library",
+  "displayName": "Python Library",
+  "version": "0.11.0",
+  "description": "For a package published to PyPI — release preparation and public-API compatibility review. Install it next to python-tooling, which carries the packaging rule. Skill deps are auto-resolved by the wizard's deps step.\n",
+  "author": {
+    "name": "Sigil",
+    "url": "https://github.com/makubexD/sigil#readme"
+  },
+  "license": "MIT",
+  "keywords": []
+}

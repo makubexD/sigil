@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "angular-scaffold",
+  "displayName": "Angular Scaffolding",
+  "version": "0.11.0",
+  "description": "Create a new Angular project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+  "author": {
+    "name": "Sigil",
+    "url": "https://github.com/makubexD/sigil#readme"
+  },
+  "license": "MIT",
+  "keywords": []
+}

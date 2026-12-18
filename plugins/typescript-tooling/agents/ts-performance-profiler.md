@@ -1,6 +1,6 @@
 ---
 name: ts-performance-profiler
-description: "Use to profile a TypeScript/Node.js file or codebase for performance issues: analyze algorithmic complexity, identify hot paths, and surface performance anti-patterns — N+1 queries, blocking the event loop, needless allocations, O(n²) loops, repeated computation. Can run profiling tools if available. Measures and reasons about runtime behavior. Use proactively when adding data-processing loops, external I/O, or after a performance regression is reported."
+description: "Use to profile TypeScript/Node.js code for performance issues: algorithmic complexity, hot paths, performance anti-patterns — N+1 queries, blocking the event loop, O(n²) loops. Use proactively when adding data-processing loops or I/O, or after a regression."
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -116,7 +116,7 @@ Node version: <from package.json engines or .nvmrc>
 ### Findings
 
 #### Critical
-- `<file>:<line>` — <issue>. **Recommendation:** <action>. **Expected impact:** <latency / throughput estimate if knowable>.
+- `<file>:<line>` — <issue>. **Recommendation:** <action>. **Expected impact:** <latency / throughput estimate if knowable>. rule: `<rule>`
 
 #### High
 - …
@@ -130,6 +130,10 @@ Node version: <from package.json engines or .nvmrc>
 ### Verdict
 <Performance acceptable / Needs optimization before production load.> Critical: N, High: M.
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit empty tiers.
 

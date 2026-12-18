@@ -55,7 +55,11 @@ minimal CLI described there). Only `build` and `refactor` carry them out.
    report and continue. For a new app, build the minimal CLI from [`references/readiness.md`](references/readiness.md)
    first, with its tests.
 2. Pick the `references/stack-*.md` file that matches the repository. Use the project's
-   prompt library if it has one; otherwise the stack file's. If no stack file matches, map
+   prompt library if it depends on one; otherwise the stack file's. A hand-written prompter
+   (readline or raw input of the project's own) is not a library: name it in the design next to
+   the stack file's library, say what each gives (arrow-key menus, spinners, the cost of a
+   dependency), and record the choice. A deferred upgrade (a library, arrow keys) goes in the
+   project's plan with the condition that starts it and who checks it. If no stack file matches, map
    [`references/architecture.md`](references/architecture.md) to the stack yourself and say that guidance is unverified.
 3. Build in this order, each slice test-first ([`references/testing.md`](references/testing.md)): write the test, run it
    and see it fail for the expected reason, implement, run the whole suite. One slice at a time:
@@ -70,7 +74,8 @@ minimal CLI described there). Only `build` and `refactor` carry them out.
    of one scripted run (questions, review, equivalent command), and "Not verified" (at least:
    the manual check in a real terminal, with the exact command). If a fresh-context reviewer
    is available (the `wizard-auditor` agent, a subagent, or a second session), hand it the full
-   path of this skill's [`references/auditor.md`](references/auditor.md) for an independent pass.
+   path of this skill's [`references/auditor.md`](references/auditor.md) for an independent pass; otherwise run that brief
+   yourself as a separate step. The change is not done until that pass ran.
 
 ## audit
 
@@ -156,5 +161,17 @@ change in the wizard, its entry point, or the commands and validators it uses.
 - **Tests:** a scripted prompter covers parity (answers → the same argv as flags), back, cancel,
   and validation; a spawned run covers the no-terminal exit and `--help`.
 
-For design, audits, and refactors, use the `wizard` skill. The path globs that load this rule
-are generic defaults; narrow them to this project's layout.
+Before adding or changing a wizard question, step, terminal prompt, or the prompt layer, load the `wizard`
+skill in full (not pieces of it) and follow its mode; the same for design, audits, and refactors.
+A change is done when the `wizard-auditor` agent, or the skill's auditor brief, has checked it.
+The path globs that load this rule are generic defaults: fit them to this project's layout with a
+`paths:` entry in `.sigil/overlays.yaml`, not by editing this file.
+
+### Wizard Skill Routing
+
+The `wizard` skill is this project's standard for an interactive setup wizard, existing or planned.
+Load that skill in full before you add or change a wizard question, a step, an interactive terminal
+prompt, the review, or the prompt layer, and before you design or audit one. Do it when the task never says "wizard", whichever files
+the change touches, and again after a long conversation was summarized. A wizard change is done
+when the `wizard-auditor` agent, or the skill's `references/auditor.md` run as a separate step, has
+reviewed it.

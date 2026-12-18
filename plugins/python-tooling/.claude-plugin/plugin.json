@@ -2,14 +2,12 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "python-tooling",
   "displayName": "Python Tooling",
-  "version": "0.10.0",
-  "description": "Full Python tooling suite — all py- skills, agents, and rules. Skills include scaffolding, testing, documentation, dependency management, security auditing, and release preparation. Skill deps are auto-resolved by the wizard's deps step.\n",
+  "version": "0.11.0",
+  "description": "Python rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in python-scaffold and dependency management in python-deps. Release preparation and public-API compatibility review live in python-library; install it as well when the project is a package published to PyPI. Skill deps are auto-resolved by the wizard's deps step.\n",
   "author": {
     "name": "Sigil",
     "url": "https://github.com/makubexD/sigil#readme"
   },
   "license": "MIT",
-  "keywords": [
-    "python"
-  ]
+  "keywords": []
 }

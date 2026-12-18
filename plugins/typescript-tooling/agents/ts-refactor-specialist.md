@@ -1,6 +1,6 @@
 ---
 name: ts-refactor-specialist
-description: "Use to perform behavior-preserving TypeScript refactors — extract function/module, rename symbols, decompose large modules, eliminate duplication, break circular dependencies. Applies changes and verifies the test suite stays green. Never changes observable behavior. Use proactively after a feature is working and tests pass, when code quality needs improvement without risk."
+description: "Use to perform behavior-preserving TypeScript refactors — extract function/module, rename, remove duplication, break circular dependencies. Verifies the test suite stays green. Never changes observable behavior. Use proactively after a feature works and tests pass."
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "review-flow",
+  "displayName": "Review Flow",
+  "version": "0.11.0",
+  "description": "One command, /review-changes, that reviews the current change with the reviewer agents the project has installed: the code reviewer of each changed language, plus the security auditor when the change touches input handling, auth, secrets, subprocess calls or queries. It installs no reviewer itself; add a <stack>-starter for those. Works with any language.\n",
+  "author": {
+    "name": "Sigil",
+    "url": "https://github.com/makubexD/sigil#readme"
+  },
+  "license": "MIT",
+  "keywords": []
+}

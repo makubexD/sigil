@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "react-deps",
+  "displayName": "React Dependencies",
+  "version": "0.11.0",
+  "description": "Vet and add a package, and audit the dependencies a React project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+  "author": {
+    "name": "Sigil",
+    "url": "https://github.com/makubexD/sigil#readme"
+  },
+  "license": "MIT",
+  "keywords": []
+}

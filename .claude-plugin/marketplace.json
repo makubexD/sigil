@@ -15,68 +15,140 @@
     {
       "name": "dotnet-starter",
       "displayName": ".NET / C# Starter",
-      "description": "Complete setup for .NET / C# development. Includes the cs-generate-tests skill (plus its C# testing rule and the cs-code-reviewer agent as automatically resolved deps). With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+      "description": "The smallest .NET / C# setup: the cs-code-reviewer and cs-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add dotnet-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
       "source": "./plugins/dotnet-starter"
     },
     {
       "name": "python-starter",
       "displayName": "Python Starter",
-      "description": "Complete setup for Python development. Includes the py-generate-tests skill (plus its Python testing rule and the py-code-reviewer agent as automatically resolved deps). With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+      "description": "The smallest Python setup: the py-code-reviewer and py-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add python-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
       "source": "./plugins/python-starter"
     },
     {
       "name": "react-starter",
       "displayName": "React Starter",
-      "description": "Complete setup for React development. Includes the react-generate-tests skill (plus its React testing rule and the react-code-reviewer agent as automatically resolved deps). With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+      "description": "The smallest React setup: the react-code-reviewer and react-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add react-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
       "source": "./plugins/react-starter"
     },
     {
       "name": "dotnet-tooling",
       "displayName": ".NET / C# Tooling",
-      "description": "Full .NET / C# tooling suite — all imported cs- skills, agents, and rules. Skills include scaffolding, testing, documentation, dependency management, security auditing, release preparation, and package vetting. Skill deps (rules + agents) are auto-resolved by the wizard's deps step.\n",
+      "description": ".NET / C# rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in dotnet-scaffold and dependency management in dotnet-deps. Skill deps are auto-resolved by the wizard's deps step.\n",
       "source": "./plugins/dotnet-tooling"
+    },
+    {
+      "name": "dotnet-scaffold",
+      "displayName": ".NET / C# Scaffolding",
+      "description": "Create a new .NET / C# project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/dotnet-scaffold"
+    },
+    {
+      "name": "dotnet-deps",
+      "displayName": ".NET / C# Dependencies",
+      "description": "Vet and add a package, and audit the dependencies a .NET / C# project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/dotnet-deps"
     },
     {
       "name": "typescript-starter",
       "displayName": "TypeScript Starter",
-      "description": "Complete setup for TypeScript development. Includes generate-tests, document, and release skills plus their deps. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+      "description": "The smallest TypeScript setup: the ts-code-reviewer and ts-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add typescript-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
       "source": "./plugins/typescript-starter"
     },
     {
       "name": "typescript-tooling",
       "displayName": "TypeScript Tooling",
-      "description": "Full TypeScript tooling suite — all imported ts- skills, agents, and rules. Skills include testing, scaffolding, documentation, dependency management, security auditing, and release preparation. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "description": "TypeScript rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in typescript-scaffold and dependency management in typescript-deps. Skill deps are auto-resolved by the wizard's deps step.\n",
       "source": "./plugins/typescript-tooling"
+    },
+    {
+      "name": "typescript-scaffold",
+      "displayName": "TypeScript Scaffolding",
+      "description": "Create a new TypeScript project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/typescript-scaffold"
+    },
+    {
+      "name": "typescript-deps",
+      "displayName": "TypeScript Dependencies",
+      "description": "Vet and add a package, and audit the dependencies a TypeScript project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/typescript-deps"
     },
     {
       "name": "angular-starter",
       "displayName": "Angular Starter",
-      "description": "Complete setup for Angular development. Includes generate-tests and generate-component skills plus their deps. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
+      "description": "The smallest Angular setup: the ng-code-reviewer and ng-security-auditor agents, the two artifacts real projects were seen to use. No skill and no rule, so it adds almost nothing to a session before the first prompt; add angular-tooling for the rules and skills. With sigil add, also installs the Filesystem MCP, config-file protection, and common dev-tool permissions. As plugins, add mcp-filesystem, hook-protect-config and hook-reviewer-bash-guard; the permissions need sigil add.\n",
       "source": "./plugins/angular-starter"
     },
     {
       "name": "angular-tooling",
       "displayName": "Angular Tooling",
-      "description": "Full Angular tooling suite — all imported ng- skills, agents, and rules. Covers Angular-specific concerns: components, RxJS, Signals, templates, security, and testing patterns for Angular applications. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "description": "Angular rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in angular-scaffold and dependency management in angular-deps. Skill deps are auto-resolved by the wizard's deps step.\n",
       "source": "./plugins/angular-tooling"
+    },
+    {
+      "name": "angular-scaffold",
+      "displayName": "Angular Scaffolding",
+      "description": "Create a new Angular project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/angular-scaffold"
+    },
+    {
+      "name": "angular-deps",
+      "displayName": "Angular Dependencies",
+      "description": "Vet and add a package, and audit the dependencies a Angular project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/angular-deps"
     },
     {
       "name": "python-tooling",
       "displayName": "Python Tooling",
-      "description": "Full Python tooling suite — all py- skills, agents, and rules. Skills include scaffolding, testing, documentation, dependency management, security auditing, and release preparation. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "description": "Python rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in python-scaffold and dependency management in python-deps. Release preparation and public-API compatibility review live in python-library; install it as well when the project is a package published to PyPI. Skill deps are auto-resolved by the wizard's deps step.\n",
       "source": "./plugins/python-tooling"
+    },
+    {
+      "name": "python-scaffold",
+      "displayName": "Python Scaffolding",
+      "description": "Create a new Python project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/python-scaffold"
+    },
+    {
+      "name": "python-deps",
+      "displayName": "Python Dependencies",
+      "description": "Vet and add a package, and audit the dependencies a Python project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/python-deps"
+    },
+    {
+      "name": "python-library",
+      "displayName": "Python Library",
+      "description": "For a package published to PyPI — release preparation and public-API compatibility review. Install it next to python-tooling, which carries the packaging rule. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/python-library"
     },
     {
       "name": "react-tooling",
       "displayName": "React Tooling",
-      "description": "Full React tooling suite — all react- skills, agents, and rules. Skills include scaffolding, testing, documentation, dependency management, security auditing, and release preparation. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "description": "React rules, review and specialist agents, and the skills for testing and documentation. Scaffolding lives in react-scaffold and dependency management in react-deps. Skill deps are auto-resolved by the wizard's deps step.\n",
       "source": "./plugins/react-tooling"
+    },
+    {
+      "name": "react-scaffold",
+      "displayName": "React Scaffolding",
+      "description": "Create a new React project, or add a project to an existing workspace. Both skills run only when you invoke them. Skill deps are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/react-scaffold"
+    },
+    {
+      "name": "react-deps",
+      "displayName": "React Dependencies",
+      "description": "Vet and add a package, and audit the dependencies a React project already has. Skill deps (the dependency rules and the security auditor) are auto-resolved by the wizard's deps step.\n",
+      "source": "./plugins/react-deps"
     },
     {
       "name": "spec-driven",
       "displayName": "Spec-Driven Development",
       "description": "The /feature conductor: drives one feature through clarify, spec, plan, TDD build, review and close-out with explicit approval gates. Requires the agent-skills collection (addyosmani/agent-skills), installed separately. Works with any language.\n",
       "source": "./plugins/spec-driven"
+    },
+    {
+      "name": "review-flow",
+      "displayName": "Review Flow",
+      "description": "One command, /review-changes, that reviews the current change with the reviewer agents the project has installed: the code reviewer of each changed language, plus the security auditor when the change touches input handling, auth, secrets, subprocess calls or queries. It installs no reviewer itself; add a <stack>-starter for those. Works with any language.\n",
+      "source": "./plugins/review-flow"
     },
     {
       "name": "cli-builder",

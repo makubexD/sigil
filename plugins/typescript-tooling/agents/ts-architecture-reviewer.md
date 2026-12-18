@@ -1,6 +1,6 @@
 ---
 name: ts-architecture-reviewer
-description: "Use to review the structural and design-level health of a TypeScript codebase — module coupling, cohesion, layering, circular imports, and SOLID adherence at package scale — or to propose a layered module structure for a brand-new TypeScript service, library, or workspace before code exists. Makes no edits (Bash is read-only by instruction, not sandboxed); returns a prioritized findings report or a proposed structure. Analyzes the module graph and design boundaries. Use proactively when adding new modules, designing a new project's layout, refactoring module boundaries, or when the codebase feels tangled."
+description: "Use to review the structural and design-level health of a TypeScript codebase (coupling, layering, circular imports, SOLID) or propose a module structure. Makes no edits (Bash read-only by instruction). Use proactively when adding modules or moving boundaries."
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -131,7 +131,7 @@ Scope: <source root>
 ### Findings
 
 #### Critical
-- <description>. **Recommendation:** <action>.
+- <description>. **Recommendation:** <action>. rule: `<rule>`
 
 #### High
 - …
@@ -148,6 +148,10 @@ Scope: <source root>
 ### Verdict
 <Structurally healthy / Needs refactoring before scale.> Critical: N, High: M.
 ```
+
+End every finding with `rule:` and the name of the installed rule it breaks, as the rule's file is
+named without its extension. Write `rule: none` when no installed rule covers the finding. Name one
+rule per finding, and only a rule you have read.
 
 Omit empty tiers. In review mode, stop after the report — do not continue to step 6.
 

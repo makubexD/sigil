@@ -34,8 +34,8 @@ appliesToRationale: >-
   Scoped to source files where CLI entry points and command modules conventionally live, one
   glob per source extension (some tools join globs with commas, so brace sets can't be used).
   Extension-scoped so it doesn't load for the cli skill's own markdown, .NET bin/ build output,
-  or node_modules; bin/* keeps only top-level launcher scripts. Generic defaults: narrow them
-  to the project's entry point and command-registration files after install.
+  or node_modules; bin/* keeps only top-level launcher scripts. Generic defaults: fit them to
+  the project's entry point and command-registration files after install with a `paths:` overlay.
 tags:
   - cli
   - shared
@@ -73,4 +73,5 @@ change in command registration, arguments, options, help, output, or errors.
 Before adding or changing a command, an option, help, output, or an exit code, load the `cli`
 skill in full (not pieces of it) and follow its mode; the same for design, audits, and refactors.
 A change is done when the `cli-auditor` agent, or the skill's auditor brief, has checked it. The
-path globs that load this rule are generic defaults; narrow them to this project's layout.
+path globs that load this rule are generic defaults: fit them to this project's layout with a
+`paths:` entry in `.sigil/overlays.yaml`, not by editing this file.

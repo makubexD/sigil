@@ -4,7 +4,7 @@
   ".claude/rules/angular-ng-conventions.md": "ec0ac85854285a6b8f3f65871149a9f8c0f420980d5b3746fa571b13f93dd358",
   ".claude/rules/csharp-cs-testing.md": "5a6d75f4002d4364e191d8f36b1674ac001bd116394ba6feb397fef9f187312f",
   ".claude/rules/shared-cli-routing.md": "6c6f5253f69ae7f0d22a4d3ecbdbf58d7b2bb24953f85dbcb92be2edd71b637d",
-  ".claude/rules/shared-cli-rules.md": "9fc34010c96f92b248343a7c76391f0d6ebb6dec9095f5cd59e3647e4ca83210",
+  ".claude/rules/shared-cli-rules.md": "dca482556eb27a3d5ffad03bf33496db5a8dbc16c15474f8d7ff2eac557472e3",
   ".claude/rules/typescript-ts-conventions.md": "00b25dea10da680e3bb973349b724e1b22c15483ddc26bf8710680e5a28e2fd6",
   ".claude/rules/typescript-ts-npm.md": "ef9831297d8acca85db10178b70fb00caeaf16394b2468c424d610749ed2c102",
   ".claude/settings.json": "f222a81c05c52471cc8b5b7d74fb4f1c02a1f05edf45499f7369f38cd5779a13",
@@ -25,6 +25,6 @@
   ".claude/skills/shared-explain-diff/SKILL.md": "02800e7c98d7ad21040948a5e3b84f36aa6bdd2dd7daf075aa0c6732f82ad679",
   ".claude/skills/ts-release/SKILL.md": "211cdc5fa38bb716028be4aba4b3adc637e7550783df59291d5890bc40086b1a",
   ".mcp.json": "385e29df22bbd9de40c8cec8b18e495c15ef267e5432a1a030c355358956b4b5",
-  ".sigil/manifest.json": "a1cc2286514eded495e671a0492995cdc679e5fdb424691048f5ef312e835a06",
+  ".sigil/manifest.json": "ed373f5057ebbda5c48be2da5003e9731f22793ebc4e0a4a369149043bcae2e7",
   ".vscode/mcp.json": "d1f02306f87cf2d84c19d291028eecf07f15fdf0bf14ac17ef028c481a823f77"
 }
